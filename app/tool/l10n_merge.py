@@ -61,6 +61,14 @@ def parse_message(msg: str):
         while i < n:
             c = msg[i]
             if c == '{':
+                # The app uses {{macro}} as literal template syntax (for
+                # example {{char}} and {{setvar}}), not as ICU placeholders.
+                # Skip only a complete identifier-shaped double-brace token;
+                # do not confuse adjacent ICU braces such as {=1{{count}...}.
+                literal_macro = re.match(r'\\{\\{[A-Za-z_][A-Za-z0-9_]*\\}\\}', msg[i:])
+                if literal_macro:
+                    i += literal_macro.end()
+                    continue
                 m = IDENT.match(msg, i + 1)
                 if not m:
                     i += 1  # relax-syntax: literal brace
