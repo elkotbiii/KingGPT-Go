@@ -297,6 +297,8 @@ def main(argv):
                 elif source_names is not None and names != source_names:
                     errors.append(f'{area}: "{k}" placeholders differ: ar {sorted(source_names)} '
                                   f'{lang} {sorted(names)}')
+                # Rebrand only user-facing message values; keep ARB metadata and code identifiers intact.
+                value = value.replace('DSH Go', 'KingGPT').replace('DSH', 'KingGPT')
                 merged[lang][k] = value
 
             # Preserve Arabic-specific metadata, but recover omitted placeholder
