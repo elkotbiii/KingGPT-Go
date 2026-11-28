@@ -88,7 +88,7 @@ jobs:
           flutter gen-l10n
           test -s lib/l10n/gen/app_localizations.dart
           grep -q 'abstract class L10n' lib/l10n/gen/app_localizations.dart
-          grep -q 'String get webConnectHostFirst;' lib/l10n/gen/app_localizations.dart
+          grep -q 'String webConnectHostFirst(String name);' lib/l10n/gen/app_localizations.dart
           grep -q 'String chatCommandPermissionChanged(String name);' lib/l10n/gen/app_localizations.dart
           grep -q 'String chatCommandCompacted(int count, String tokens);' lib/l10n/gen/app_localizations.dart
           grep -q 'String viewShareDoneCount(int count);' lib/l10n/gen/app_localizations.dart
