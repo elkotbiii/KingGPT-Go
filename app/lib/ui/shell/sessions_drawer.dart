@@ -170,7 +170,7 @@ class SessionsDrawer extends ConsumerWidget {
                       const Expanded(
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
-                          child: FittedBox(fit: BoxFit.scaleDown, child: BrandLockup(height: 19)),
+                          child: FittedBox(fit: BoxFit.scaleDown, child: BrandLockup(height: 19, label: 'KingGPT')),
                         ),
                       ),
                       // 模式 and 网页模式, quietly: the one solid element stays 新对话.
