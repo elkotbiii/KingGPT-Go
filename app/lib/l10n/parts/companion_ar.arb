@@ -280,11 +280,25 @@
   "companionVoiceRequest": "الطلب",
   "companionVoiceUrl": "عنوان URL للطلب",
   "companionVoiceUrlHelper": "يمكن استخدام {text} في عنوان URL أيضًا",
+  "@companionVoiceUrlHelper": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "companionVoiceMethod": "الطريقة",
   "companionVoiceHeaders": "الترويسات",
   "companionVoiceHeadersHelper": "ترويسة واحدة في كل سطر؛ تُحفظ في التخزين الآمن",
   "companionVoiceBody": "المحتوى",
   "companionVoiceBodyHelper": "يصبح {text} ما تقوله",
+  "@companionVoiceBodyHelper": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "companionVoiceField": "حقل الصوت",
   "companionVoiceFieldHelper": "إذا كان الرد بصيغة JSON: حدّد موضع الصوت (base64 أو رابط)، مثل data.audio. اتركه فارغًا عندما تُرجع الخدمة ملفًا صوتيًا.",
   "companionVoicePrivacy": "يُرسل ما تقوله إلى الخدمة التي تُدخلها.",
