@@ -232,6 +232,12 @@ def main(argv):
             errors += [f'{area}: {e}' for e in metadata_errors(data[lang], lang)]
             if '@@locale' in data[lang] and data[lang]['@@locale'] != lang:
                 errors.append(f'{area}: {lang}: @@locale must equal "{lang}"')
+
+        # Arabic translations were migrated from the former Chinese locale.
+        # Keep the original ARB metadata as a fallback: translators may have
+        # translated message values while omitting @key placeholder declarations.
+        legacy_path = os.path.join(PARTS, f'{area}_zh.arb')
+        legacy = load(legacy_path) if os.path.exists(legacy_path) else {}
         ar = data['ar']
         arkeys = [k for k in ar if not k.startswith('@')]
         for k in arkeys:
@@ -266,10 +272,24 @@ def main(argv):
                     errors.append(f'{area}: "{k}" placeholders differ: ar {sorted(source_names)} '
                                   f'{lang} {sorted(names)}')
                 merged[lang][k] = value
-                if lang == 'ar':
-                    meta = ar.get('@' + k) or {}
-                    if meta:
-                        merged['ar']['@' + k] = meta
+
+            # Preserve Arabic-specific metadata, but recover omitted placeholder
+            # declarations from the corresponding legacy Chinese source part.
+            # Flutter uses these declarations to generate parameterized methods
+            # (and the correct Dart types) instead of zero-argument getters.
+            ar_meta = ar.get('@' + k)
+            legacy_meta = legacy.get('@' + k) if isinstance(legacy, dict) else None
+            meta = OrderedDict(ar_meta) if isinstance(ar_meta, dict) else OrderedDict()
+            if 'placeholders' not in meta and isinstance(legacy_meta, dict):
+                placeholders = legacy_meta.get('placeholders')
+                if isinstance(placeholders, dict):
+                    meta['placeholders'] = placeholders
+            if meta:
+                merged['ar']['@' + k] = meta
+
+    # Validate the metadata actually emitted to the Arabic template, including
+    # declarations recovered from legacy source parts.
+    errors += [f'merged ar: {e}' for e in metadata_errors(merged['ar'], 'ar')]
     if only is not None:
         errors = [e for e in errors if e.startswith(only + ':')]
     else:
