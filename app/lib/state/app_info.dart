@@ -31,10 +31,11 @@ abstract final class AppInfo {
 
   /// The original DSH Go author and their personal profiles, not project pages.
   static const author = 'Elketbi';
-  static const authorBilibiliName = '@kingGPT';
+  static const authorBilibiliName = 'KingGPT';
   static const authorBilibiliUrl = 'https://www.youtube.com/@CworldCW';
-  static const authorXHandle = '@kingGPT';
+  static const authorXHandle = 'KingGPT';
   static const authorXUrl = 'https://www.facebook.com/share/1CeXdLmTPp/';
+  static const authorGithubHandle = 'KingGPT';
   static const authorGithubUrl = 'https://www.instagram.com/u_ee_3?cnvx=MXhyNms4MG1tNmg2dg==';
 
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
