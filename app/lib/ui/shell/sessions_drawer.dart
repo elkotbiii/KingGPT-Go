@@ -704,7 +704,7 @@ class DsBotDrawerRow extends ConsumerWidget {
     return Semantics(
       button: true,
       label: [
-        'DS Bot',
+        'KING BOT',
         if (running) l10n.shellCurrentlyRunning,
         if (unread > 0) l10n.shellUnreadCount(unread),
       ].join(l10n.shellSemanticsSeparator),
@@ -725,7 +725,7 @@ class DsBotDrawerRow extends ConsumerWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'DS Bot',
+                      'KING BOT',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyLarge?.copyWith(

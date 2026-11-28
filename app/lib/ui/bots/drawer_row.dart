@@ -38,7 +38,7 @@ class DsBotDrawerRow extends ConsumerWidget {
       button: true,
       onTap: open,
       label: [
-        'DS Bot',
+        'KING BOT',
         count,
         if (working) l10n.botsActivelyRunning,
         if (unread > 0) l10n.botsUnreadCount(unread),
@@ -59,7 +59,7 @@ class DsBotDrawerRow extends ConsumerWidget {
                   child: Text.rich(
                     TextSpan(
                       children: [
-                        const TextSpan(text: 'DS Bot'),
+                        const TextSpan(text: 'KING BOT'),
                         TextSpan(
                           text: ' · $count',
                           style: TextStyle(color: DshColors.of(context).textTertiary),
