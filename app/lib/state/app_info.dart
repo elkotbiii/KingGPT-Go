@@ -30,12 +30,12 @@ abstract final class AppInfo {
   static String get slogan => appL10n.appSlogan;
 
   /// The original DSH Go author and their personal profiles, not project pages.
-  static const author = 'ccch1mneyyy';
-  static const authorBilibiliName = 'ccchimneyyy';
-  static const authorBilibiliUrl = 'https://b23.tv/9WBns6Y';
-  static const authorXHandle = '@cccch1mneyyyy';
-  static const authorXUrl = 'https://x.com/cccch1mneyyyy';
-  static const authorGithubUrl = 'https://github.com/ccch1mneyyy';
+  static const author = 'Elketbi';
+  static const authorBilibiliName = '@kingGPT';
+  static const authorBilibiliUrl = 'https://www.youtube.com/@CworldCW';
+  static const authorXHandle = '@kingGPT';
+  static const authorXUrl = 'https://www.facebook.com/share/1CeXdLmTPp/';
+  static const authorGithubUrl = 'https://www.instagram.com/u_ee_3?cnvx=MXhyNms4MG1tNmg2dg==';
 
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
   static const remoteConsole = 'https://dsh.r2049.cn/app';
