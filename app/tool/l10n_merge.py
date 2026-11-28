@@ -65,7 +65,7 @@ def parse_message(msg: str):
                 # example {{char}} and {{setvar}}), not as ICU placeholders.
                 # Skip only a complete identifier-shaped double-brace token;
                 # do not confuse adjacent ICU braces such as {=1{{count}...}.
-                literal_macro = re.match(r'\\{\\{[A-Za-z_][A-Za-z0-9_]*\\}\\}', msg[i:])
+                literal_macro = re.match(r'\{\{[A-Za-z_][A-Za-z0-9_]*\}\}', msg[i:])
                 if literal_macro:
                     i += literal_macro.end()
                     continue
