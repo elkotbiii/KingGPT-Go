@@ -179,6 +179,24 @@ def metadata_errors(data, lang):
     return errors
 
 
+def missing_placeholder_metadata_errors(data, lang):
+    """Require typed placeholder declarations in the final generated template."""
+    errors = []
+    for key, message in data.items():
+        if key.startswith('@') or not isinstance(message, str):
+            continue
+        names, _ = parse_message(message)
+        if not names:
+            continue
+        meta = data.get('@' + key)
+        placeholders = meta.get('placeholders') if isinstance(meta, dict) else None
+        if not isinstance(placeholders, dict):
+            errors.append(f'{lang}: "{key}" has placeholders {sorted(names)} but no @key placeholder metadata')
+        elif set(placeholders) != names:
+            errors.append(f'{lang}: "{key}" placeholders {sorted(placeholders)} ≠ message {sorted(names)}')
+    return errors
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--check', action='store_true')
@@ -290,6 +308,7 @@ def main(argv):
     # Validate the metadata actually emitted to the Arabic template, including
     # declarations recovered from legacy source parts.
     errors += [f'merged ar: {e}' for e in metadata_errors(merged['ar'], 'ar')]
+    errors += [f'merged ar: {e}' for e in missing_placeholder_metadata_errors(merged['ar'], 'ar')]
     if only is not None:
         errors = [e for e in errors if e.startswith(only + ':')]
     else:
