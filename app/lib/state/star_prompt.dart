@@ -34,7 +34,7 @@ final starPromptGateProvider = Provider<bool>((ref) => starPromptEnabled);
 
 /// Where 「去 GitHub 点 Star」 goes: the public repository's page (its releases
 /// are the app's updates).
-final starProjectPage = Uri.https('github.com', '/$updateRepo');
+final starProjectPage = Uri.parse('https://t.me/T4J_3R');
 
 /// The numbers behind the prompt, with their reasons in the design note.
 abstract final class StarPromptRules {
