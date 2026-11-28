@@ -81,7 +81,15 @@ jobs:
         run: python3 tool/l10n_merge.py --no-gen
 
       - name: Generate Flutter localization code
-        run: flutter gen-l10n
+        run: |
+          # The checked-in generated base class can be stale after changing the
+          # template locale. Remove it so gen-l10n must recreate the full API.
+          rm -rf lib/l10n/gen
+          flutter gen-l10n
+          test -s lib/l10n/gen/app_localizations.dart
+          grep -q 'abstract class L10n' lib/l10n/gen/app_localizations.dart
+          grep -q 'String get webConnectHostFirst;' lib/l10n/gen/app_localizations.dart
+          test -f lib/l10n/gen/app_localizations_en.dart
 
       # Build the complete arm64-v8a runtime bundle before the official APK script
       # checks runtime/out and packages its assets and native libraries.
