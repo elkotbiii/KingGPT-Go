@@ -244,8 +244,6 @@ String studioText(String zh, String en) {
     'Pick a color': 'اختيار لون',
     '清除': 'مسح',
     'Clear': 'مسح',
-    '还缺文件 $fileName，重新选一个才能保存。': 'الملف $fileName مفقود. اختره مجدداً قبل الحفظ.',
-    'The file $fileName is missing. Pick one again before saving.': 'الملف $fileName مفقود. اختره مجدداً قبل الحفظ.',
     '中文': 'الصينية',
     'Chinese': 'الصينية',
     '英文': 'الإنجليزية',
@@ -840,7 +838,11 @@ class StudioMissingNote extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Text(
-        studioText('还缺文件 $fileName，重新选一个才能保存。', 'The file $fileName is missing. Pick one again before saving.'),
+        AppLocale.isEnglish
+            ? 'The file $fileName is missing. Pick one again before saving.'
+            : (AppLocale.current.languageCode == 'ar'
+                ? 'الملف $fileName مفقود. اختره مجدداً قبل الحفظ.'
+                : '还缺文件 $fileName，重新选一个才能保存。'),
         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
       ),
     );
