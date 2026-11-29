@@ -555,20 +555,16 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     }
     if (!ref.mounted) return;
     _prefs = prefs;
-    ReleaseInfo? cached;
-    try {
-      final raw = prefs.getString(_latestKey);
-      if (raw != null) cached = parseUpdateManifest(jsonDecode(raw));
-    } catch (_) {}
-    final latest = cached != null && cached.version.isNewerThan(current) ? cached : null;
-    if (latest == null) unawaited(prefs.remove(_latestKey));
+    // Remove any release notice cached by a previous upstream build.
+    await prefs.remove(_latestKey);
+    const ReleaseInfo? latest = null;
     final checked = prefs.getInt(_checkedKey);
     state = state.copyWith(
       loaded: true,
       installable: false,
       noticeOnly: true,
       current: current,
-      autoCheck: prefs.getBool(_autoKey) ?? true,
+      autoCheck: false,
       skippedVersion: () => prefs.getString(_skippedKey),
       lastCheckedAt: checked == null ? null : DateTime.fromMillisecondsSinceEpoch(checked),
       latest: () => latest,
