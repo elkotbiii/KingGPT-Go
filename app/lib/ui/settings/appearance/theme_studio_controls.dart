@@ -14,14 +14,13 @@ import '../../theme/theme.dart';
 
 String studioText(String zh, String en) {
   if (AppLocale.isEnglish) return en;
-  if (!AppLocale.isAr) return zh;
+  if (AppLocale.current.languageCode != 'ar') return zh;
 
   // Theme Studio's source strings are kept as stable lookup keys; Arabic is presentation-only.
   const ar = <String, String>{
     '主题工坊创作器': 'منشئ ورشة السمات',
     '基本信息': 'المعلومات الأساسية',
     '颜色': 'الألوان',
-    '材质与背景': 'المواد والخلفية',
     '材质与背景': 'المواد والخلفية',
     '字体': 'الخطوط',
     '形状与间距': 'الأشكال والمسافات',
@@ -54,6 +53,23 @@ String studioText(String zh, String en) {
     '没有': 'بدون',
     '柔和': 'ناعم',
     '明显': 'واضح',
+    '预览哪一页': 'معاينة الصفحة',
+    '预览': 'معاينة',
+    '明暗': 'السطوع',
+    '浅色': 'فاتح',
+    '深色': 'داكن',
+    '选颜色': 'اختيار لون',
+    '全部颜色': 'كل الألوان',
+    '鲜艳程度': 'درجة التشبع',
+    '不透明度': 'العتامة',
+    '用这个颜色': 'استخدام هذا اللون',
+    '恢复默认': 'استعادة الافتراضي',
+    'Follow the default': 'اتباع الافتراضي',
+    'Pick a Color': 'اختيار لون',
+    'Lightness': 'الإضاءة',
+    'Vividness': 'درجة التشبع',
+    'Opacity': 'العتامة',
+    'Use This Color': 'استخدام هذا اللون',
     '全部颜色': 'كل الألوان',
     '深色模式的主色（不填自动算）': 'اللون الأساسي للوضع الداكن (يُحسب تلقائياً إذا تُرك فارغاً)',
     '背景和文字偏向的色调': 'درجة لون الخلفيات والنصوص',
