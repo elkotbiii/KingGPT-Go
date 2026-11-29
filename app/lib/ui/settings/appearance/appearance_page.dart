@@ -124,7 +124,7 @@ class AppearancePage extends ConsumerWidget {
         ),
         if (includeThemePacks)
           SettingsSection(
-            title: AppLocale.isEnglish ? 'Theme Packs & Creative Workshop' : (AppLocale.isAr ? 'حزم السمات والورشة الإبداعية' : '主题包与创意工坊'),
+            title: AppLocale.isEnglish ? 'Theme Packs & Creative Workshop' : (AppLocale.current.languageCode == 'ar' ? 'حزم السمات والورشة الإبداعية' : '主题包与创意工坊'),
             children: const [ThemePacksSection()],
           ),
       ],
