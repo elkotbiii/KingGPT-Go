@@ -291,12 +291,12 @@
     <string name="install_ready_text">Tap to continue</string>
     <string name="install_failed_title">Runtime install failed</string>
     <string name="install_failed_text">Tap to see what happened</string>
-    <string name="service_channel">Local DSH engine</string>
+    <string name="service_channel">KingGPT local engine</string>
     <string name="service_channel_description">Status of the local DeepSeek Harness runtime</string>
     <string name="service_starting_safe">Starting local DSH in Safe mode…</string>
     <string name="service_starting">Starting local DSH…</string>
-    <string name="service_running_safe">Local DSH in Safe mode (plugins off)</string>
-    <string name="service_running">Local DSH is running</string>
+    <string name="service_running_safe">Local engine is running in Safe mode (plugins off)</string>
+    <string name="service_running">Local engine is running</string>
     <string name="service_stopping">Stopping…</string>
     <string name="service_title">Local DSH</string>
     <string name="service_stop_phone">Stop phone control</string>
