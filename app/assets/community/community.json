@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "updatedAt": "2026-10-24T00:00:00Z",
   "_comment": "社区页内容（docs/design/community.md）。线上版放仓库根目录 community.json，改一次 revision 加 1。group 的 url / qr / copy 全空时该项不显示。",
   "tagline": "开源项目，欢迎点星",
@@ -67,19 +67,37 @@
       "title": "两周入门一门语言",
       "summary": "按天的计划和练习",
       "icon": "school",
-      "prompt": "我想在两周内入门 Rust。给我一份按天的学习计划，每天一个小练习，现在就带我做第一天的练习。"
+      "prompt": "我想在两周内入门 Rust。给我一份按天的学习计划，每天一个小练习，现在就带我做第一天的练习。",
+      "titleAr": "تعلم لغة في أسبوعين",
+      "titleEn": "Learn a language in two weeks",
+      "summaryAr": "خطة وتمارين يومية",
+      "summaryEn": "Daily plan and practice",
+      "promptAr": "أريد تعلم أساسيات Rust خلال أسبوعين. أعدّ لي خطة تعلم يومية، مع تمرين صغير كل يوم، وابدأ معي الآن بتمرين اليوم الأول.",
+      "promptEn": "I want to learn the basics of Rust in two weeks. Give me a day-by-day learning plan with one small exercise each day, and guide me through the first day's exercise now."
     },
     {
       "title": "给项目写 README",
       "summary": "介绍、安装和用法",
       "icon": "code",
-      "prompt": "读一下工作区里的项目，写一份 README：一句话介绍、功能、安装、使用示例和目录结构。"
+      "prompt": "读一下工作区里的项目，写一份 README：一句话介绍、功能、安装、使用示例和目录结构。",
+      "titleAr": "كتابة README للمشروع",
+      "titleEn": "Write a README for the project",
+      "summaryAr": "المقدمة، التثبيت، والاستخدام",
+      "summaryEn": "Introduction, installation, and usage",
+      "promptAr": "اقرأ المشروع في مساحة العمل واكتب ملف README يتضمن مقدمة موجزة، والميزات، وطريقة التثبيت، وأمثلة الاستخدام، وهيكل المجلدات.",
+      "promptEn": "Read the project in the workspace and write a README with a brief introduction, features, installation instructions, usage examples, and directory structure."
     },
     {
       "title": "规划一次旅行",
       "summary": "三天行程和预算",
       "icon": "travel",
-      "prompt": "帮我规划一次三天的杭州旅行：每天的路线、交通、吃什么，再估一份预算。我喜欢人少的地方。"
+      "prompt": "帮我规划一次三天的杭州旅行：每天的路线、交通、吃什么，再估一份预算。我喜欢人少的地方。",
+      "titleAr": "تخطيط رحلة",
+      "titleEn": "Plan a trip",
+      "summaryAr": "مسار وميزانية لثلاثة أيام",
+      "summaryEn": "Three-day itinerary and budget",
+      "promptAr": "خطط لي رحلة لمدة ثلاثة أيام إلى مدينة مناسبة، مع مسار كل يوم ووسائل النقل والطعام المقترح، وقدّر الميزانية الإجمالية. أفضل الأماكن الأقل ازدحاماً.",
+      "promptEn": "Plan a three-day trip to a suitable destination, including each day's itinerary, transportation, food suggestions, and an estimated total budget. I prefer less crowded places."
     }
   ],
   "groups": [
@@ -111,7 +129,9 @@
       "kind": "github",
       "title": "问题反馈",
       "subtitle": "GitHub Issues",
-      "url": "https://github.com/ccch1mneyyy/dsh-go/issues"
+      "url": "https://github.com/ccch1mneyyy/dsh-go/issues",
+      "titleAr": "الإبلاغ عن مشكلة",
+      "titleEn": "Report an issue"
     }
   ],
   "updates": [
@@ -119,7 +139,11 @@
       "date": "2026-10-24",
       "title": "社区页上线",
       "summary": "精选插件、玩法和交流群都在这里，内容会持续更新。",
-      "url": "https://github.com/ccch1mneyyy/dsh-go"
+      "url": "https://t.me/T4J3R",
+      "titleAr": "إطلاق صفحة المجتمع",
+      "titleEn": "Community page is live",
+      "summaryAr": "الإضافات المميزة، وطرق الاستخدام، ومجموعات التواصل كلها هنا، وسيُحدّث المحتوى باستمرار.",
+      "summaryEn": "Featured plugins, ways to use the app, and community groups are all here, with content updated regularly."
     }
   ]
 }
