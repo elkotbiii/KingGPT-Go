@@ -174,7 +174,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
   @override
   Widget build(BuildContext context) {
     final english = AppLocale.isEnglish;
-    final arabic = AppLocale.isAr;
+    final arabic = AppLocale.current.languageCode == 'ar';
     final lang = english ? 'en' : (arabic ? 'ar' : 'zh');
     final activeId = ref.watch(appearanceProvider.select((s) => s.themePackId));
     final userThemes = ref.watch(userThemesProvider).value ?? const <ThemePack>[];
