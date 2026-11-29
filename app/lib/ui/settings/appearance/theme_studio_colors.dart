@@ -10,6 +10,7 @@ import '../../common/app_sheet.dart';
 import '../../common/segmented_pill.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
+import 'theme_studio_controls.dart' show studioText;
 import 'hue_slider.dart';
 import 'theme_studio_controller.dart';
 import 'theme_studio_controls.dart';
@@ -215,7 +216,7 @@ const List<(String zh, String en, List<_Token> tokens)> _colorGroups = [
 String? studioColorName(String key, {required bool english}) {
   for (final (_, _, tokens) in _colorGroups) {
     for (final token in tokens) {
-      if (token.key == key) return english ? token.en : token.zh;
+      if (token.key == key) return studioText(token.zh, token.en);
     }
   }
   return null;
@@ -335,11 +336,11 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
     ];
     return Column(
       children: [
-        SheetHeader(english ? 'All Colors' : '全部颜色'),
+        SheetHeader(studioText('全部颜色', 'All Colors')),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: SegmentedPill<bool>(
-            segments: [PillSegment(false, english ? 'Light' : '浅色'), PillSegment(true, english ? 'Dark' : '深色')],
+            segments: [PillSegment(false, studioText('浅色', 'Light')), PillSegment(true, studioText('深色', 'Dark'))],
             selected: _dark,
             onChanged: (dark) => setState(() => _dark = dark),
           ),
@@ -368,7 +369,7 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
                     Padding(
                       padding: const EdgeInsets.only(top: 16, bottom: 4),
                       child: Text(
-                        english ? en : zh,
+                        studioText(zh, en),
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -376,8 +377,8 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
                       _ColorRow(
                         key: ValueKey('theme-color-row-$mode-${token.key}'),
                         id: '$mode-${token.key}',
-                        name: english ? token.en : token.zh,
-                        use: english ? token.useEn : token.useZh,
+                        name: studioText(token.zh, token.en),
+                        use: studioText(token.useZh, token.useEn),
                         value: overrides[token.key],
                         fallback: _defaultColor(token.key, resolved, pack),
                         onChanged: (argb) => widget.controller.setColor(token.key, argb, dark: _dark),
@@ -425,7 +426,7 @@ class _ColorRow extends StatelessWidget {
         children: [
           Semantics(
             button: true,
-            label: AppLocale.isEnglish ? 'Pick $name' : '选择$name',
+            label: AppLocale.isEnglish ? 'Pick $name' : (AppLocale.current.languageCode == 'ar' ? 'اختيار $name' : '选择$name'),
             child: InkResponse(
               key: ValueKey('theme-color-swatch-$id'),
               radius: 22,
@@ -480,7 +481,7 @@ class _ColorRow extends StatelessWidget {
                 ? null
                 : IconButton(
                     key: ValueKey('theme-color-clear-$id'),
-                    tooltip: AppLocale.isEnglish ? 'Follow the default' : '恢复默认',
+                    tooltip: studioText('恢复默认', 'Follow the default'),
                     icon: Icon(AppIcons.clear, size: 18, color: scheme.onSurfaceVariant),
                     onPressed: () => onChanged(null),
                   ),
@@ -525,7 +526,7 @@ class _ColorPickerState extends State<_ColorPicker> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SheetHeader(english ? 'Pick a Color' : '选颜色'),
+        SheetHeader(studioText('选颜色', 'Pick a Color')),
         Flexible(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -556,7 +557,7 @@ class _ColorPickerState extends State<_ColorPicker> {
                 ),
                 const SizedBox(height: 6),
                 StudioSlider(
-                  label: english ? 'Lightness' : '明暗',
+                  label: studioText('明暗', 'Lightness'),
                   value: _color.l.clamp(0.0, 1.0).toDouble(),
                   min: 0,
                   max: 1,
@@ -566,7 +567,7 @@ class _ColorPickerState extends State<_ColorPicker> {
                   onChanged: (v) => setState(() => _color = _color.copyWith(l: v)),
                 ),
                 StudioSlider(
-                  label: english ? 'Vividness' : '鲜艳程度',
+                  label: studioText('鲜艳程度', 'Vividness'),
                   value: _color.c.clamp(0.0, 0.32).toDouble(),
                   min: 0,
                   max: 0.32,
@@ -577,7 +578,7 @@ class _ColorPickerState extends State<_ColorPicker> {
                 ),
                 if (widget.opacity)
                   StudioSlider(
-                    label: english ? 'Opacity' : '不透明度',
+                    label: studioText('不透明度', 'Opacity'),
                     value: _alpha,
                     min: 0,
                     max: 1,
@@ -589,7 +590,7 @@ class _ColorPickerState extends State<_ColorPicker> {
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(color.toARGB32()),
-                  child: Text(english ? 'Use This Color' : '用这个颜色'),
+                  child: Text(studioText('用这个颜色', 'Use This Color')),
                 ),
               ],
             ),
