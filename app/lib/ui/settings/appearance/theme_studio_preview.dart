@@ -84,7 +84,7 @@ class ThemeStudioPreview extends StatefulWidget {
 
 class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
   final _idle = TextEditingController();
-  late final _draft = TextEditingController(text: AppLocale.isEnglish ? 'Tidy up this folder' : (AppLocale.isAr ? 'رتّب هذا المجلد' : '帮我整理一下这个文件夹'));
+  late final _draft = TextEditingController(text: AppLocale.isEnglish ? 'Tidy up this folder' : (AppLocale.current.languageCode == 'ar' ? 'رتّب هذا المجلد' : '帮我整理一下这个文件夹'));
 
   /// Built once per theme and page: the studio around it rebuilds on every slider tick.
   Widget? _built;
@@ -215,7 +215,7 @@ class _Conversation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final english = AppLocale.isEnglish;
-    final arabic = AppLocale.isAr;
+    final arabic = AppLocale.current.languageCode == 'ar';
     final style = DshThemeStyle.of(context);
     final shapes = style.shapes;
     final gutter = shapes.gutter;
