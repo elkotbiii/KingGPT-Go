@@ -264,7 +264,6 @@ enum _PackMenuAction { customize, exportZip, delete }
 String _localizedBuiltInThemeTitle(ThemePack pack, String languageCode) {
   final arabic = languageCode == 'ar';
   final english = languageCode == 'en';
-    final arabic = languageCode == 'ar';
   return switch (pack.id) {
     'paper' => arabic ? 'مخطوطة الورق والحبر' : (english ? 'Paper & Ink Scroll' : pack.displayName('zh')),
     'bamboo-celadon' => arabic ? 'سيلادون إيقاع الخيزران' : (english ? 'Bamboo Rhyme Celadon' : pack.displayName('zh')),
@@ -347,6 +346,7 @@ class _ThemePackRow extends StatelessWidget {
             ...pack.tags,
           ].join(' · ');
     final english = languageCode == 'en';
+    final arabic = languageCode == 'ar';
 
     return ListPageRow(
       leading: SizedBox(
