@@ -393,12 +393,9 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     }
     final current = AppVersion.tryParse(app?.versionName)?.withBuild(app?.versionCode) ?? state.current;
     final flavor = ApkFlavor.fromName(ref.read(updateFlavorNameProvider)) ?? ApkFlavor.fromAbi(app?.abi);
-    ReleaseInfo? cached;
-    try {
-      final raw = prefs.getString(_latestKey);
-      if (raw != null) cached = parseUpdateManifest(jsonDecode(raw));
-    } catch (_) {}
-    final latest = cached != null && cached.version.isNewerThan(current) ? cached : null;
+    // Do not retain an update offer from an older/upstream build.
+    await prefs.remove(_latestKey);
+    const ReleaseInfo? latest = null;
     if (latest == null) {
       // Updated (or nothing pending): drop the offer and any leftover APK.
       unawaited(prefs.remove(_latestKey));
@@ -410,7 +407,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
     state = state.copyWith(
       loaded: true,
       installable: installable,
-      autoCheck: prefs.getBool(_autoKey) ?? true,
+      autoCheck: false,
       current: current,
       flavor: flavor,
       skippedVersion: () => prefs.getString(_skippedKey),
