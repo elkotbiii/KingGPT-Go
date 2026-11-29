@@ -195,7 +195,7 @@ class CommunityFeed {
         return CommunityGroup(
           kind: _text(m['kind'], 16)?.toLowerCase() ?? 'link',
           title: title,
-          subtitle: _text(m['subtitle'], 40),
+          subtitle: _text(localized(m, 'subtitle'), 40),
           url: url,
           qr: qr,
           copy: copy,
@@ -203,9 +203,9 @@ class CommunityFeed {
       }),
       updates: list('updates', (m) {
         final date = _date(m['date']);
-        final title = _text(m['title'], 40);
+        final title = _text(localized(m, 'title'), 40);
         if (date == null || title == null) return null;
-        return CommunityUpdate(date: date, title: title, summary: _text(m['summary'], 120), url: _https(m['url']));
+        return CommunityUpdate(date: date, title: title, summary: _text(localized(m, 'summary'), 120), url: _https(m['url']));
       }),
     );
   }
