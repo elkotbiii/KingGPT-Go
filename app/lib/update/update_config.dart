@@ -17,7 +17,7 @@
 library;
 
 /// GitHub repository the releases live in.
-const updateRepo = 'ccch1mneyyy/dsh-go';
+const updateRepo = 'elkotbiii/KingGPT-Go';
 
 /// `releases/latest` of the REST API: tag, notes, assets with sizes and
 /// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
@@ -148,12 +148,11 @@ const _betaTokenDefine = String.fromEnvironment('DSH_BETA_CHANNEL_TOKEN');
 const _betaOriginDefine = String.fromEnvironment('DSH_BETA_CHANNEL_ORIGIN', defaultValue: updateMirrorOrigin);
 
 /// The configuration the app ships with (see the library comment for overrides).
-UpdateSources defaultUpdateSources() => buildUpdateSources(
-  mirror: _mirrorDefine,
-  feed: _feedDefine == _unset ? null : _feedDefine,
-  accelerators: _mirrorsDefine == _unset ? null : _mirrorsDefine,
-  channelToken: _betaTokenDefine,
-  channelOrigin: _betaOriginDefine,
+// KingGPT-Go updates are managed manually for now. Do not contact GitHub,
+// third-party accelerators, or the former upstream's update infrastructure.
+UpdateSources defaultUpdateSources() => const UpdateSources(
+  useGithubApi: false,
+  mirrors: [],
 );
 
 /// [defaultUpdateSources] from the defines' values: [mirror] is the origin of
