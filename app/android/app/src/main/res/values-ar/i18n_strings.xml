@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_channel">محرك KingGPT المحلي</string>
+    <string name="service_channel_description">حالة تشغيل المحرك المحلي</string>
+    <string name="service_running_safe">المحرك المحلي يعمل في الوضع الآمن (الإضافات متوقفة)</string>
+    <string name="service_running">المحرك المحلي يعمل</string>
+    <string name="service_stopping">جارٍ إيقاف المحرك…</string>
+    <string name="service_stop">إيقاف المحرك</string>
+    <string name="service_stopped_channel">تنبيه إيقاف المحرك</string>
+    <string name="service_stopped_title">تم إيقاف المحرك المحلي</string>
+</resources>
