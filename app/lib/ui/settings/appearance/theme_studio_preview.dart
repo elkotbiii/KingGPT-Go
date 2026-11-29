@@ -15,6 +15,7 @@ import '../../chat/widgets/assistant_message.dart';
 import '../../chat/widgets/attachments.dart' show AttachButton;
 import '../../chat/widgets/user_bubble.dart';
 import '../../theme/app_icons.dart';
+import 'theme_studio_controls.dart' show studioText;
 import '../../theme/theme.dart';
 
 enum StudioPreviewPage { chat, newChat }
@@ -28,6 +29,20 @@ const _replyZh = '''## 调好了
 
 ```dart
 // 套用主题
+Theme load(String id) {
+  return Theme('\$id.json', size: 16);
+}
+```''';
+
+const _replyAr = '''## تم الضبط
+
+هذا رد يحتوي على `كود مضمّن` و[رابط](https://example.com).
+
+- الزوايا الدائرية والمسافات
+- الألوان والمواد
+
+```dart
+// تطبيق السمة
 Theme load(String id) {
   return Theme('\$id.json', size: 16);
 }
@@ -69,7 +84,7 @@ class ThemeStudioPreview extends StatefulWidget {
 
 class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
   final _idle = TextEditingController();
-  late final _draft = TextEditingController(text: AppLocale.isEnglish ? 'Tidy up this folder' : '帮我整理一下这个文件夹');
+  late final _draft = TextEditingController(text: AppLocale.isEnglish ? 'Tidy up this folder' : (AppLocale.isAr ? 'رتّب هذا المجلد' : '帮我整理一下这个文件夹'));
 
   /// Built once per theme and page: the studio around it rebuilds on every slider tick.
   Widget? _built;
@@ -112,7 +127,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(title: chat ? studioPreviewTitle : (AppLocale.isEnglish ? 'New chat' : '新对话')),
+                _Header(title: chat ? studioPreviewTitle : studioText('新对话', 'New chat')),
                 Expanded(
                   // Large type or wide gaps: the middle shrinks rather than run under the composer.
                   child: FittedBox(
@@ -161,7 +176,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
           aspectRatio: ThemeStudioPreview.canvas.aspectRatio,
           child: Semantics(
             image: true,
-            label: AppLocale.isEnglish ? 'Theme preview' : '主题预览',
+            label: studioText('主题预览', 'Theme preview'),
             child: DecoratedBox(
               position: DecorationPosition.foreground,
               decoration: BoxDecoration(
@@ -191,7 +206,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
   }
 }
 
-String get studioPreviewTitle => AppLocale.isEnglish ? 'Live preview' : '实时预览';
+String get studioPreviewTitle => studioText('实时预览', 'Live preview');
 
 /// The end of one turn and the start of the next, with the pack's mark between them.
 class _Conversation extends StatelessWidget {
@@ -200,6 +215,7 @@ class _Conversation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final english = AppLocale.isEnglish;
+    final arabic = AppLocale.isAr;
     final style = DshThemeStyle.of(context);
     final shapes = style.shapes;
     final gutter = shapes.gutter;
@@ -210,7 +226,7 @@ class _Conversation extends StatelessWidget {
         Padding(
           padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 0),
           child: AssistantMessage(
-            item: AssistantChatItem(id: 'a1', text: english ? _replyEn : _replyZh, reasoning: ''),
+            item: AssistantChatItem(id: 'a1', text: english ? _replyEn : (arabic ? _replyAr : _replyZh), reasoning: ''),
           ),
         ),
         CustomPaint(
@@ -222,7 +238,7 @@ class _Conversation extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(gutter, shapes.turnGap, gutter, 8),
-            child: UserBubble(text: english ? 'Now try it in dark mode' : '再换成深色看看'),
+            child: UserBubble(text: english ? 'Now try it in dark mode' : (arabic ? 'جرّب التبديل إلى الوضع الداكن' : '再换成深色看看')),
           ),
         ),
       ],
