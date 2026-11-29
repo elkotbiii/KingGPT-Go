@@ -174,7 +174,8 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
   @override
   Widget build(BuildContext context) {
     final english = AppLocale.isEnglish;
-    final lang = english ? 'en' : 'zh';
+    final arabic = AppLocale.isAr;
+    final lang = english ? 'en' : (arabic ? 'ar' : 'zh');
     final activeId = ref.watch(appearanceProvider.select((s) => s.themePackId));
     final userThemes = ref.watch(userThemesProvider).value ?? const <ThemePack>[];
     final workshopAvailable = ref.watch(workshopAvailableProvider);
@@ -186,8 +187,8 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
         ListPageRow(
           key: const ValueKey('theme-pack-default'),
           icon: AppIcons.theme,
-          title: english ? 'Mist Glass (Default)' : '晨雾玻璃（默认）',
-          subtitle: english ? 'Translucent glass chrome with ambient hue glow' : '半透明磨砂玻璃与柔和环境光晕',
+          title: english ? 'Morning Mist Glass (Default)' : (arabic ? 'زجاج الضباب الصباحي (افتراضي)' : '晨雾玻璃（默认）'),
+          subtitle: english ? 'Translucent frosted glass with a soft ambient glow' : (arabic ? 'زجاج مصنفر شبه شفاف مع توهج محيطي ناعم' : '半透明磨砂玻璃与柔和环境光晕'),
           trailing: activeId == null
               ? Icon(AppIcons.selected, size: 18, color: Theme.of(context).colorScheme.primary)
               : null,
@@ -222,10 +223,10 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
         ListPageRow(
           key: const ValueKey('theme-pack-studio'),
           icon: AppIcons.color,
-          title: english ? 'Create Custom Theme Pack' : '自定义并创建主题包',
+          title: english ? 'Customize & Create Theme Pack' : (arabic ? 'تخصيص وإنشاء حزمة سمات' : '自定义并创建主题包'),
           subtitle: english
-              ? 'Live preview · any color, surface, local font & artwork'
-              : '实时预览 · 任意色号、材质、本地字体与背景/插画自由组合',
+              ? 'Live preview · freely combine any color, material, local fonts, backgrounds, and illustrations'
+              : (arabic ? 'معاينة مباشرة · اجمع بحرية بين أي لون أو مادة أو خطوط محلية أو خلفيات ورسومات' : '实时预览 · 任意色号、材质、本地字体与背景/插画自由组合'),
           chevron: true,
           onTap: () => unawaited(_openStudio(ref.read(activeThemePackProvider))),
         ),
@@ -233,10 +234,10 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
         ListPageRow(
           key: const ValueKey('theme-pack-import'),
           icon: AppIcons.download,
-          title: english ? 'Import Theme Pack (.zip)' : '导入主题包 (.zip)',
+          title: english ? 'Import Theme Pack (.zip)' : (arabic ? 'استيراد حزمة سمات (.zip)' : '导入主题包 (.zip)'),
           subtitle: english
-              ? 'Load a declarative theme.json archive with fonts or artwork'
-              : '导入含 theme.json、自定义字体或插画的主题压缩包',
+              ? 'Import a theme archive containing theme.json, custom fonts, or illustrations'
+              : (arabic ? 'استيراد ملف سمات مضغوط يحتوي على theme.json أو خطوط مخصصة أو رسومات' : '导入含 theme.json、自定义字体或插画的主题压缩包'),
           onTap: _busy ? null : () => unawaited(_importZip()),
         ),
         if (workshopAvailable) ...[
@@ -244,8 +245,8 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
           ListPageRow(
             key: const ValueKey('theme-pack-workshop'),
             icon: AppIcons.workshop,
-            title: english ? 'Theme Workshop' : '主题创意工坊',
-            subtitle: english ? 'Discover community themes or publish your own' : '浏览安装社区创作者的主题，或将你的作品投稿上架',
+            title: english ? 'Theme Creative Workshop' : (arabic ? 'الورشة الإبداعية للسمات' : '主题创意工坊'),
+            subtitle: english ? 'Browse and install themes by community creators, or submit your own for publication' : (arabic ? 'تصفح سمات مبدعي المجتمع وثبّتها، أو أرسل تصميمك لنشره' : '浏览安装社区创作者的主题，或将你的作品投稿上架'),
             chevron: true,
             onTap: () {
               ref.read(workshopCatalogProvider.notifier).setKind(WorkshopKindFilter.theme);
@@ -259,6 +260,52 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
 }
 
 enum _PackMenuAction { customize, exportZip, delete }
+
+String _localizedBuiltInThemeTitle(ThemePack pack, String languageCode) {
+  final arabic = languageCode == 'ar';
+  final english = languageCode == 'en';
+  return switch (pack.id) {
+    'paper' => arabic ? 'مخطوطة الورق والحبر' : (english ? 'Paper & Ink Scroll' : pack.displayName('zh')),
+    'bamboo-celadon' => arabic ? 'سيلادون إيقاع الخيزران' : (english ? 'Bamboo Rhyme Celadon' : pack.displayName('zh')),
+    'terminal-noir' => arabic ? 'طرفية الليل القطبي' : (english ? 'Polar Night Terminal' : pack.displayName('zh')),
+    'sakura-card' => arabic ? 'دفتر ساكورا المتساقطة' : (english ? 'Falling Sakura Journal' : pack.displayName('zh')),
+    'amber-cafe' => arabic ? 'مقهى العنبر' : (english ? 'Amber Coffee Shop' : pack.displayName('zh')),
+    _ => pack.displayName(languageCode),
+  };
+}
+
+String _localizedBuiltInThemeDescription(ThemePack pack, String languageCode) {
+  final arabic = languageCode == 'ar';
+  final english = languageCode == 'en';
+  return switch (pack.id) {
+    'paper' => arabic
+        ? 'حبيبات ورق شوان الدقيقة، وختم الزنجفر، ونصوص طويلة بخط سونغ، وفواصل ثلاثية النقاط بين الصفحات.'
+        : (english
+            ? 'Fine Xuan paper grain, a cinnabar seal, long Song-typeface text, and three-dot separators between pages.'
+            : pack.description),
+    'bamboo-celadon' => arabic
+        ? 'ينساب لون الطلاء من أعلى الصفحة، مع فقاعات على شكل أوراق الخيزران وردود تتدفق على امتداد ساق خيزران بلون اليشم.'
+        : (english
+            ? 'A wash of glaze flows from the top of the page, with bamboo-leaf bubbles and replies flowing down a jade-green bamboo stem.'
+            : pack.description),
+    'terminal-noir' => arabic
+        ? 'إطارات سلكية مشطوفة، وشبكة إحداثيات خافتة، وتنسيق أحادي المسافة، مع رمز طرفية يسبق كل جملة.'
+        : (english
+            ? 'Chamfered wireframes, a faint coordinate grid, monospace layout, and a prompt before every sentence.'
+            : pack.description),
+    'sakura-card' => arabic
+        ? 'ورق دفتر بنمط نقاط، وفقاعات ذات ذيول صغيرة، وكل رد عبارة عن ملاحظة لاصقة موضوعة على الصفحة.'
+        : (english
+            ? 'Journal-style dot-grid paper, bubbles with little tails, and every reply as a sticky note placed on the page.'
+            : pack.description),
+    'amber-cafe' => arabic
+        ? 'مصباح دافئ يضيء من الأعلى، وأسطح بلون الشوفان، وردود تبدو كأنها كلمات مكتوبة على قاعدة كوب.'
+        : (english
+            ? 'A warm lamp overhead, solid oat-colored surfaces, and replies that look like words written on a coaster.'
+            : pack.description),
+    _ => pack.description,
+  };
+}
 
 class _ThemePackRow extends StatelessWidget {
   const _ThemePackRow({
@@ -290,8 +337,9 @@ class _ThemePackRow extends StatelessWidget {
     final bgDot = bgOverride != null
         ? Color(bgOverride)
         : (dark ? NeutralTones.forAccent(accent).night : NeutralTones.forAccent(accent).mist);
-    final subtitle = pack.description.isNotEmpty
-        ? pack.description
+    final localizedDescription = _localizedBuiltInThemeDescription(pack, languageCode);
+    final subtitle = localizedDescription.isNotEmpty
+        ? localizedDescription
         : [
             pack.surfaces.preset.name,
             if (pack.typography.readingFont != 'system') pack.typography.readingFont,
@@ -318,7 +366,7 @@ class _ThemePackRow extends StatelessWidget {
           ),
         ),
       ),
-      title: pack.displayName(languageCode),
+      title: _localizedBuiltInThemeTitle(pack, languageCode),
       subtitle: subtitle,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
