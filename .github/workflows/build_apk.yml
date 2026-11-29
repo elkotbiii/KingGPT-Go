@@ -20,7 +20,7 @@ env:
 
 jobs:
   build-apk:
-    name: Build Android arm64 release APK with runtime
+    name: Build Android release APKs for arm64 and x86_64 with runtime
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     defaults:
@@ -94,41 +94,49 @@ jobs:
           grep -q 'String viewShareDoneCount(int count);' lib/l10n/gen/app_localizations.dart
           test -f lib/l10n/gen/app_localizations_en.dart
 
-      # Build the complete arm64-v8a runtime bundle before the official APK script
-      # checks runtime/out and packages its assets and native libraries.
-      - name: Build arm64 Android runtime bundle
-        run: bash ../runtime/build-runtime.sh arm64-v8a
+      # Build both runtime ABIs supported by the Android project (arm64-v8a and x86_64).
+      # armeabi-v7a is not currently supported by the bundled runtime/toolchain.
+      - name: Build arm64 and x86_64 Android runtime bundles
+        run: bash ../runtime/build-runtime.sh
 
-      - name: Verify runtime bundle
-        run: python3 -I ../tooling/check_runtime_bundle.py arm64
+      - name: Verify runtime bundles
+        run: python3 -I ../tooling/check_runtime_bundle.py arm64 x64
 
       # The licensed companion pack is not stored in this repository or CI secrets.
       # --no-companion keeps the build reproducible while still bundling the full runtime.
-      - name: Build arm64 release APK with project script
-        run: bash ../tooling/build-apk.sh --no-companion
+      - name: Build arm64 and x86_64 release APKs with project script
+        run: bash ../tooling/build-apk.sh --no-companion -f all
 
-      - name: Verify runtime payload inside APK
+      - name: Verify runtime payload inside each APK
         run: |
-          apk="build/app/outputs/flutter-apk/app-arm64-release.apk"
-          entries="$(mktemp)"
-          unzip -Z1 "$apk" > "$entries"
-          for entry in \
-            assets/runtime/manifest.json \
-            assets/runtime/rootfs-arm64-v8a.tar.xz \
-            lib/arm64-v8a/libproot.so \
-            lib/arm64-v8a/libproot-loader.so \
-            lib/arm64-v8a/libtalloc.so \
-            lib/arm64-v8a/libandroid-shmem.so; do
-            grep -Fxq "$entry" "$entries" || { echo "Missing runtime payload in APK: $entry" >&2; exit 1; }
+          for flavor in arm64 x64; do
+            case "$flavor" in
+              arm64) abi="arm64-v8a" ;;
+              x64) abi="x86_64" ;;
+            esac
+            apk="build/app/outputs/flutter-apk/app-${flavor}-release.apk"
+            entries="$(mktemp)"
+            unzip -Z1 "$apk" > "$entries"
+            for entry in \
+              assets/runtime/manifest.json \
+              "assets/runtime/rootfs-${abi}.tar.xz" \
+              "lib/${abi}/libproot.so" \
+              "lib/${abi}/libproot-loader.so" \
+              "lib/${abi}/libtalloc.so" \
+              "lib/${abi}/libandroid-shmem.so"; do
+              grep -Fxq "$entry" "$entries" || { echo "Missing runtime payload in $apk: $entry" >&2; exit 1; }
+            done
+            rm -f "$entries"
+            echo "Verified runtime manifest, ${abi} rootfs archive, and required JNI libraries in $apk."
           done
-          rm -f "$entries"
-          echo "Verified runtime manifest, rootfs archive, and all required arm64 JNI libraries in APK."
 
-      - name: Upload APK artifact
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kinggpt-go-arm64-release-with-runtime-${{ github.sha }}
-          path: app/build/app/outputs/flutter-apk/app-arm64-release.apk
+          name: kinggpt-go-android-release-apks-with-runtime-${{ github.sha }}
+          path: |
+            app/build/app/outputs/flutter-apk/app-arm64-release.apk
+            app/build/app/outputs/flutter-apk/app-x64-release.apk
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
