@@ -40,6 +40,36 @@ Future<void> showProfileSharePreview(BuildContext context, ProfileShare share) =
 );
 
 /// `3 个插件 · 5 项设置 · 2 个技能 · AGENTS.md`.
+/// Translate known Chinese labels from the local engine's skill/plugin catalog.
+/// The original IDs and exported share payload are deliberately unchanged.
+String _localizedExportTitle(ExportItem item) {
+  if (item.title.trim() == '语音输入') {
+    return AppLocale.isEnglish ? 'Voice Input' : 'الإدخال الصوتي';
+  }
+  return item.title;
+}
+
+String? _localizedExportSubtitle(ExportItem item) {
+  final english = AppLocale.isEnglish;
+  final skill = item.id.startsWith('skill:') ? item.id.substring(6) : null;
+  final description = switch (skill) {
+    'companion-adapt' => english
+        ? 'Based on the health check report sent from the companion cabin, guide the user through the next steps.'
+        : 'استناداً إلى تقرير الفحص المرسل من كوخ الرفاق، وجّه المستخدم إلى الخطوات التالية.',
+    'dsh-go-support' => english
+        ? 'Troubleshooting and feedback for the KingGPT app: review the information prepared by the app.'
+        : 'استكشاف أخطاء تطبيق KingGPT وإصلاحها وتقديم الملاحظات: راجع المعلومات التي أعدّها التطبيق.',
+    'dsh-go-ui' => english
+        ? r'Configuration of the KingGPT native interface ($DSH_HOME/...).'
+        : r'إعداد واجهة تطبيق KingGPT الأصلية ($DSH_HOME/...).',
+    'pet-theme' => english
+        ? 'Turn pet materials into a pet pack that KingGPT can import, including clawd-o...'
+        : 'حوّل مواد الحيوانات الأليفة إلى حزمة يمكن لتطبيق KingGPT استيرادها، بما في ذلك clawd-o...',
+    _ => null,
+  };
+  return description ?? item.subtitle;
+}
+
 String profileSummary(ProfileShare p) => [
   if (p.plugins.isNotEmpty) appL10n.pluginsPluginCount(p.plugins.length),
   if (p.settings.isNotEmpty) appL10n.pluginsSettingsCount(p.settings.length),
@@ -105,11 +135,11 @@ class _ProfileShareSheetState extends ConsumerState<ProfileShareSheet> {
                       for (final item in s.section(section))
                         ListPageRow(
                           key: ValueKey('share-item-${item.id}'),
-                          title: item.title,
+                          title: _localizedExportTitle(item),
                           titleStyle: item.monoTitle
                               ? AppType.mono(size: 14, color: theme.colorScheme.onSurface)
                               : null,
-                          subtitle: item.subtitle,
+                          subtitle: _localizedExportSubtitle(item),
                           meta: item.available ? formatShareBytes(item.bytes) : null,
                           trailing: ShareCheck(value: selected.contains(item.id), enabled: item.available),
                           onTap: item.available

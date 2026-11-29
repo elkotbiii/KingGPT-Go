@@ -105,23 +105,32 @@ String? permissionHint(String value, [String? hostDescription]) => switch (value
 };
 
 /// Official names of the built-in agent presets.
-String agentPresetName(AgentPresetInfo preset) =>
-    switch (preset.id) {
-      'standard' => appL10n.featuresPresetStandard,
-      'ptc' => appL10n.featuresPresetPtc,
-      'minimal' => appL10n.featuresPresetMinimal,
-      'cordis' => appL10n.featuresPresetCreator,
-      _ => null,
-    } ??
-    (preset.name?.trim().isNotEmpty ?? false ? preset.name!.trim() : preset.id);
-
+String agentPresetName(AgentPresetInfo preset) {
+  if (preset.name?.trim() == '伙伴' || preset.id == 'companion') {
+    return AppLocale.isEnglish ? 'Companion' : 'رفيق';
+  }
+  return switch (preset.id) {
+        'standard' => appL10n.featuresPresetStandard,
+        'ptc' => appL10n.featuresPresetPtc,
+        'minimal' => appL10n.featuresPresetMinimal,
+        'cordis' => appL10n.featuresPresetCreator,
+        _ => null,
+      } ??
+      (preset.name?.trim().isNotEmpty ?? false ? preset.name!.trim() : preset.id);
+}
 /// Official descriptions of the built-in agent presets.
-String? agentPresetDescription(AgentPresetInfo preset) =>
-    switch (preset.id) {
-      'standard' => appL10n.featuresPresetStandardDescription,
-      'ptc' => appL10n.featuresPresetPtcDescription,
-      'minimal' => appL10n.featuresPresetMinimalDescription,
-      'cordis' => appL10n.featuresPresetCreatorDescription,
-      _ => null,
-    } ??
-    preset.description;
+String? agentPresetDescription(AgentPresetInfo preset) {
+  if (preset.name?.trim() == '伙伴' || preset.id == 'companion') {
+    return AppLocale.isEnglish
+        ? 'Companion cabin conversation: only character persona, no tools.'
+        : 'محادثة كوخ الرفاق: شخصية الدور فقط، بدون أدوات.';
+  }
+  return switch (preset.id) {
+        'standard' => appL10n.featuresPresetStandardDescription,
+        'ptc' => appL10n.featuresPresetPtcDescription,
+        'minimal' => appL10n.featuresPresetMinimalDescription,
+        'cordis' => appL10n.featuresPresetCreatorDescription,
+        _ => null,
+      } ??
+      preset.description;
+}
