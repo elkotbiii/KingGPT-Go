@@ -201,12 +201,12 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           SheetHeader(
-            english ? 'Theme Studio' : '主题工坊创作器',
+            studioText('主题工坊创作器', 'Theme Studio'),
             actions: [
               SheetIconButton(
                 key: const ValueKey('theme-studio-json'),
                 icon: AppIcons.code,
-                tooltip: english ? 'Edit as JSON' : '直接编辑 JSON',
+                tooltip: studioText('直接编辑 JSON', 'Edit as JSON'),
                 onPressed: () => unawaited(_editJson()),
               ),
             ],
@@ -230,7 +230,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
                 for (final (id, zh, en) in _groups)
                   ActionChip(
                     key: ValueKey('theme-studio-jump-$id'),
-                    label: Text(english ? en : zh),
+                    label: Text(studioText(zh, en)),
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: const StadiumBorder(),
@@ -284,7 +284,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
                     FilledButton(
                       key: const ValueKey('theme-studio-save'),
                       onPressed: _saving ? null : () => unawaited(_save()),
-                      child: Text(english ? 'Save & Apply Theme Pack' : '保存并启用主题包'),
+                      child: Text(studioText('保存并启用主题包', 'Save & Apply Theme Pack')),
                     ),
                   ],
                 ),
@@ -344,17 +344,17 @@ class _PreviewDock extends StatelessWidget {
               spacing: 12,
               children: [
                 StudioChoice<StudioPreviewPage>(
-                  label: english ? 'Preview' : '预览哪一页',
+                  label: studioText('实时预览', 'Preview'),
                   items: [
-                    (StudioPreviewPage.chat, english ? 'Chat' : '对话'),
-                    (StudioPreviewPage.newChat, english ? 'New chat' : '新对话页'),
+                    (StudioPreviewPage.chat, studioText('对话', 'Chat')),
+                    (StudioPreviewPage.newChat, studioText('新对话页', 'New chat')),
                   ],
                   value: page,
                   onChanged: onPage,
                 ),
                 StudioChoice<bool>(
-                  label: english ? 'Appearance' : '明暗',
-                  items: [(false, english ? 'Light' : '浅色'), (true, english ? 'Dark' : '深色')],
+                  label: studioText('明暗', 'Appearance'),
+                  items: [(false, studioText('浅色', 'Light')), (true, studioText('深色', 'Dark'))],
                   value: dark,
                   onChanged: onDark,
                 ),
