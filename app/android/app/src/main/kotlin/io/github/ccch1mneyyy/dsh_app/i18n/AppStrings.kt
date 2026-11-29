@@ -10,16 +10,16 @@ import java.util.Locale
  * Native text in the language the app shows (设置 → 语言), not the system's.
  *
  * The Flutter side stores the choice in SharedPreferences as `app_language`
- * (`system` / `zh` / `en`, lib/state/locale_state.dart); here it is
+ * (`system` / `ar` / `zh` / `en`, lib/state/locale_state.dart); here it is
  * `flutter.app_language` in `FlutterSharedPreferences`. `values/` holds
- * English, `values-zh/` Chinese, so "follow the system" is plain resource
+ * English, `values-ar/` Arabic, `values-zh/` Chinese, so "follow the system" is plain resource
  * resolution: any Chinese system language gets Chinese, everything else
  * English, the same rule as AppLocale.resolve in Dart.
  */
 object AppStrings {
     /** The app's name as the phone shows it (`android:label` in AndroidManifest.xml), in every
      *  language: notification titles and their fallbacks. */
-    const val APP_NAME = "DSH Go"
+    const val APP_NAME = "KingGPT"
 
     private const val PREFS = "FlutterSharedPreferences"
     private const val KEY = "flutter.app_language"
@@ -31,7 +31,7 @@ object AppStrings {
         (ctx.applicationContext ?: ctx)
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY, null)
-            ?.takeIf { it == "zh" || it == "en" }
+            ?.takeIf { it == "ar" || it == "zh" || it == "en" }
 
     /** True when native text comes out in English. */
     fun isEnglish(ctx: Context): Boolean =
@@ -42,7 +42,7 @@ object AppStrings {
         val app = ctx.applicationContext ?: ctx
         val lang = language(app) ?: return app
         cache?.let { (l, c) -> if (l == lang) return c }
-        val locale = if (lang == "zh") Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH
+        val locale = when (lang) { "ar" -> Locale("ar"); "zh" -> Locale.SIMPLIFIED_CHINESE; else -> Locale.ENGLISH }
         val config = Configuration(app.resources.configuration).apply { setLocale(locale) }
         return app.createConfigurationContext(config).also { cache = lang to it }
     }
