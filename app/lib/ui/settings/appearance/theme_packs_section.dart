@@ -264,6 +264,7 @@ enum _PackMenuAction { customize, exportZip, delete }
 String _localizedBuiltInThemeTitle(ThemePack pack, String languageCode) {
   final arabic = languageCode == 'ar';
   final english = languageCode == 'en';
+    final arabic = languageCode == 'ar';
   return switch (pack.id) {
     'paper' => arabic ? 'مخطوطة الورق والحبر' : (english ? 'Paper & Ink Scroll' : pack.displayName('zh')),
     'bamboo-celadon' => arabic ? 'سيلادون إيقاع الخيزران' : (english ? 'Bamboo Rhyme Celadon' : pack.displayName('zh')),
@@ -378,19 +379,19 @@ class _ThemePackRow extends StatelessWidget {
             ),
           PopupMenuButton<_PackMenuAction>(
             icon: Icon(AppIcons.more, size: 18, color: scheme.onSurfaceVariant),
-            tooltip: english ? 'More actions' : '更多操作',
+            tooltip: english ? 'More actions' : (arabic ? 'إجراءات إضافية' : '更多操作'),
             onSelected: (action) => switch (action) {
               _PackMenuAction.customize => onCustomize(),
               _PackMenuAction.exportZip => onExport(),
               _PackMenuAction.delete => onDelete?.call(),
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: _PackMenuAction.customize, child: Text(english ? 'Edit / Remix' : '以此为模板编辑')),
-              PopupMenuItem(value: _PackMenuAction.exportZip, child: Text(english ? 'Export ZIP' : '导出主题包 (.zip)')),
+              PopupMenuItem(value: _PackMenuAction.customize, child: Text(english ? 'Edit / Remix' : (arabic ? 'تعديل كقالب' : '以此为模板编辑'))),
+              PopupMenuItem(value: _PackMenuAction.exportZip, child: Text(english ? 'Export theme pack (.zip)' : (arabic ? 'تصدير حزمة السمات (.zip)' : '导出主题包 (.zip)'))),
               if (onDelete != null)
                 PopupMenuItem(
                   value: _PackMenuAction.delete,
-                  child: Text(english ? 'Remove' : '移除主题包', style: TextStyle(color: scheme.error)),
+                  child: Text(english ? 'Remove' : (arabic ? 'إزالة حزمة السمات' : '移除主题包'), style: TextStyle(color: scheme.error)),
                 ),
             ],
           ),
