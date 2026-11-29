@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
 import '../update/update_config.dart' show updateRepo;
 import '../update/update_http.dart';
 
@@ -145,7 +146,12 @@ class CommunityFeed {
 
   /// Reads [text]. A wrong schema or shape throws [FormatException]; single
   /// entries that are malformed (or link anywhere but https) are dropped.
-  static CommunityFeed parse(String text) {
+  static CommunityFeed parse(String text, {String? locale}) {
+    final language = locale ?? AppLocale.current.languageCode;
+    String localized(Map<String, Object?> item, String field) {
+      final value = language == 'ar' ? item['${field}Ar'] : language == 'en' ? item['${field}En'] : null;
+      return value is String && value.trim().isNotEmpty ? value : (item[field] as String? ?? '');
+    }
     final Object? json = jsonDecode(text);
     if (json is! Map<String, Object?>) throw const FormatException('not an object');
     if (json['schema'] != communitySchema) throw FormatException('schema ${json['schema']}');
@@ -168,13 +174,13 @@ class CommunityFeed {
         return CommunityPlugin(name: name, note: _text(m['note'], 60));
       }),
       prompts: list('prompts', (m) {
-        final title = _text(m['title'], 24);
-        final prompt = _text(m['prompt'], 4000, multiline: true);
+        final title = _text(localized(m, 'title'), 24);
+        final prompt = _text(localized(m, 'prompt'), 4000, multiline: true);
         if (title == null || prompt == null) return null;
         return CommunityPrompt(
           title: title,
           prompt: prompt,
-          summary: _text(m['summary'], 40),
+          summary: _text(localized(m, 'summary'), 40),
           icon: _text(m['icon'], 24),
         );
       }),

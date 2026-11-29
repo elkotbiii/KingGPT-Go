@@ -1,34 +1,67 @@
 {
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "updatedAt": "2026-10-24T00:00:00Z",
   "_comment": "社区页内容（docs/design/community.md）。线上版放仓库根目录 community.json，改一次 revision 加 1。group 的 url / qr / copy 全空时该项不显示。",
   "tagline": "开源项目，欢迎点星",
   "plugins": [
-    { "name": "@liustack/modsearch", "note": "免费的联网搜索" },
-    { "name": "@liustack/modlens", "note": "让纯文本模型看懂图片" },
-    { "name": "dsh-context", "note": "看清并管理上下文用量" },
-    { "name": "@xmanrui/dsh-im", "note": "把飞书、微信、QQ 机器人接进 DSH" },
-    { "name": "dsh-univer-office", "note": "表格和文档的办公环境" }
+    {
+      "name": "@liustack/modsearch",
+      "note": "免费的联网搜索"
+    },
+    {
+      "name": "@liustack/modlens",
+      "note": "让纯文本模型看懂图片"
+    },
+    {
+      "name": "dsh-context",
+      "note": "看清并管理上下文用量"
+    },
+    {
+      "name": "@xmanrui/dsh-im",
+      "note": "把飞书、微信、QQ 机器人接进 DSH"
+    },
+    {
+      "name": "dsh-univer-office",
+      "note": "表格和文档的办公环境"
+    }
   ],
   "prompts": [
     {
       "title": "整理周报",
       "summary": "按提交记录写一份周报",
       "icon": "doc",
-      "prompt": "看看工作区里最近一周的 Git 提交，按项目整理成一份周报：完成了什么、遇到的问题、下周计划。用 Markdown 输出。"
+      "prompt": "看看工作区里最近一周的 Git 提交，按项目整理成一份周报：完成了什么、遇到的问题、下周计划。用 Markdown 输出。",
+      "titleAr": "تنظيم التقرير الأسبوعي",
+      "titleEn": "Organize Weekly Report",
+      "summaryAr": "اكتب تقريراً أسبوعياً بناءً على سجلات التغييرات",
+      "summaryEn": "Write a weekly report based on commit records",
+      "promptAr": "انظر إلى تغييرات Git في مساحة العمل خلال الأسبوع الماضي وقم بتنظيمها في تقرير أسبوعي حسب المشروع: ما تم إنجازه، المشاكل التي واجهتها، وخطة الأسبوع القادم. استخدم تنسيق Markdown.\n\n",
+      "promptEn": "Look at the Git commits in the workspace over the last week and organize them into a weekly report by project: what was accomplished, problems encountered, next week's plan. Output in Markdown.\n\n"
     },
     {
       "title": "读懂报错",
       "summary": "原因、修法和验证",
       "icon": "bug",
-      "prompt": "我贴一段报错信息，帮我解释原因，给出最可能的修复办法，并说明怎么确认修好了。报错如下：\n\n"
+      "prompt": "我贴一段报错信息，帮我解释原因，给出最可能的修复办法，并说明怎么确认修好了。报错如下：\n\n",
+      "titleAr": "فهم رسائل الخطأ",
+      "titleEn": "Understand Errors",
+      "summaryAr": "السبب، الإصلاح، والتحقق",
+      "summaryEn": "Cause, fix, and verification",
+      "promptAr": "سألصق رسالة خطأ، ساعدني في تفسير السبب، واقترح الحل الأكثر احتمالاً، واشرح كيفية التأكد من إصلاحه. الخطأ أدناه:\n\n",
+      "promptEn": "I'll paste an error message. Help me explain the cause, give the most likely fix, and explain how to confirm it's fixed. Error below:\n\n"
     },
     {
       "title": "数据做成图表",
       "summary": "表格、合计和一张图",
       "icon": "chart",
-      "prompt": "把我接下来给的数据整理成表格，算出合计和环比，再画一张合适的图表。数据如下：\n\n"
+      "prompt": "把我接下来给的数据整理成表格，算出合计和环比，再画一张合适的图表。数据如下：\n\n",
+      "titleAr": "تحويل البيانات إلى رسوم بيانية",
+      "titleEn": "Turn Data into Charts",
+      "summaryAr": "جدول، إجمالي، ورسم بياني",
+      "summaryEn": "Table, total, and a chart",
+      "promptAr": "قم بتنظيم البيانات التي سأقدمها بعد ذلك في جدول، واحسب الإجمالي والتغير الدوري، وارسم رسماً بيانياً مناسباً. البيانات أدناه:\n\n",
+      "promptEn": "Organize the data I provide next into a table, calculate the total and period-over-period change, and draw a suitable chart. Data below:\n\n"
     },
     {
       "title": "两周入门一门语言",
@@ -50,9 +83,30 @@
     }
   ],
   "groups": [
-    { "kind": "qq", "title": "QQ 交流群", "subtitle": "", "url": "", "qr": "", "copy": "" },
-    { "kind": "wechat", "title": "微信公众号", "subtitle": "", "url": "", "qr": "", "copy": "" },
-    { "kind": "telegram", "title": "Telegram", "subtitle": "", "url": "", "qr": "", "copy": "" },
+    {
+      "kind": "qq",
+      "title": "QQ 交流群",
+      "subtitle": "",
+      "url": "",
+      "qr": "",
+      "copy": ""
+    },
+    {
+      "kind": "wechat",
+      "title": "微信公众号",
+      "subtitle": "",
+      "url": "",
+      "qr": "",
+      "copy": ""
+    },
+    {
+      "kind": "telegram",
+      "title": "Telegram",
+      "subtitle": "",
+      "url": "",
+      "qr": "",
+      "copy": ""
+    },
     {
       "kind": "github",
       "title": "问题反馈",

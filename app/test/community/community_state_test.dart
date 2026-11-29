@@ -38,6 +38,16 @@ void main() {
       expect(feed.revision, greaterThanOrEqualTo(1));
       expect(feed.plugins, isNotEmpty);
       expect(feed.prompts, hasLength(6));
+      final arabic = CommunityFeed.parse(File('assets/community/community.json').readAsStringSync(), locale: 'ar');
+      final english = CommunityFeed.parse(File('assets/community/community.json').readAsStringSync(), locale: 'en');
+      expect(arabic.prompts[0].title, 'تنظيم التقرير الأسبوعي');
+      expect(arabic.prompts[0].summary, contains('تقريراً أسبوعياً'));
+      expect(arabic.prompts[0].prompt, contains('تغييرات Git'));
+      expect(arabic.prompts[1].title, 'فهم رسائل الخطأ');
+      expect(arabic.prompts[2].title, 'تحويل البيانات إلى رسوم بيانية');
+      expect(english.prompts[0].title, 'Organize Weekly Report');
+      expect(english.prompts[1].title, 'Understand Errors');
+      expect(english.prompts[2].title, 'Turn Data into Charts');
       expect(feed.groups.map((g) => g.title), ['问题反馈']);
     });
 

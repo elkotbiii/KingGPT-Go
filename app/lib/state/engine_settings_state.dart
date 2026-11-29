@@ -1099,6 +1099,63 @@ String? chineseText(LocalizedText? text) {
   return plain != null && _cjk.hasMatch(plain) ? plain.trim() : null;
 }
 
+const _inventoryTranslations = <String, (String ar, String en)>{
+  '智能体角色设定': ('إعداد دور الوكيل', 'Agent Role Setting'),
+  '工作区指令加载': ('تحميل تعليمات مساحة العمل', 'Workspace Instruction Loading'),
+  '时间感知': ('إدراك الوقت', 'Time Perception'),
+  'Bash 命令工具': ('أداة أوامر Bash', 'Bash Command Tool'),
+  'PowerShell 命令工具': ('أداة أوامر PowerShell', 'PowerShell Command Tool'),
+  '文件读写工具': ('أداة قراءة وكتابة الملفات', 'File Read/Write Tool'),
+  '文件搜索工具': ('أداة البحث عن الملفات', 'File Search Tool'),
+  '后台任务工具': ('أداة المهام في الخلفية', 'Background Task Tool'),
+  '为当前智能体提供组合中定义的角色与行为说明。': (
+    'يوفر للوكيل الحالي وصفاً للدور والسلوك المحدد في المجموعة.',
+    'Provides role and behavior descriptions defined in the combination for the current agent.',
+  ),
+  '读取 AGENTS.md、CLAUDE.md 等文件，为 AI 提供工作区规则。': (
+    'يقرأ ملفات مثل AGENTS.md و CLAUDE.md لتوفير قواعد مساحة العمل للذكاء الاصطناعي.',
+    'Reads files like AGENTS.md, CLAUDE.md, etc., to provide workspace rules for the AI.',
+  ),
+  '每一步把当前时间、浏览器时区和距上一条消息的时长告诉模型。': (
+    'يخبر النموذج في كل خطوة بالوقت الحالي، والمنطقة الزمنية للمتصفح، والوقت المنقضي منذ آخر رسالة.',
+    'In each step, tell the model the current time, browser timezone, and the time elapsed since the last message.',
+  ),
+  '让 AI 执行 Bash 命令，并按配置管理后台运行和权限申请。': (
+    'يسمح للذكاء الاصطناعي بتنفيذ أوامر Bash، وإدارة التشغيل في الخلفية وطلبات الأذونات وفقاً للإعدادات.',
+    'Let AI execute Bash commands, and manage background running and permission requests according to the configuration.',
+  ),
+  '让 AI 执行 PowerShell 命令。': (
+    'يسمح للذكاء الاصطناعي بتنفيذ أوامر PowerShell.',
+    'Let AI execute PowerShell commands.',
+  ),
+  '让 AI 读取、创建和编辑工作文件。': (
+    'يسمح للذكاء الاصطناعي بقراءة وإنشاء وتحرير ملفات العمل.',
+    'Let AI read, create, and edit working files.',
+  ),
+  '让 AI 按文件名或文本内容搜索本地文件。': (
+    'يسمح للذكاء الاصطناعي بالبحث في الملفات المحلية حسب اسم الملف أو محتواه النصي.',
+    'Let AI search local files by filename or text content.',
+  ),
+  '让 AI 查看后台任务、读取输出或停止任务。': (
+    'يسمح للذكاء الاصطناعي بعرض المهام في الخلفية، وقراءة المخرجات، أو إيقاف المهام.',
+    'Let AI view background tasks, read output, or stop tasks.',
+  ),
+};
+
+/// Localized display copy for the known engine inventory metadata. Unknown
+/// Chinese metadata remains unchanged rather than being guessed.
+String? localizedInventoryText(LocalizedText? text, {String? locale}) {
+  final source = chineseText(text);
+  if (source == null) return null;
+  final translation = _inventoryTranslations[source];
+  if (translation == null) return source;
+  return switch (locale ?? AppLocale.current.languageCode) {
+    'ar' => translation.$1,
+    'en' => translation.$2,
+    _ => source,
+  };
+}
+
 /// The inventory joined with the bundle list: titles in Chinese, the bundle
 /// and version each entry comes from. Pure for testing.
 ({List<InventoryItem> global, Map<String, List<InventoryItem>> presets}) inventoryItems(
@@ -1123,7 +1180,7 @@ String? chineseText(LocalizedText? text) {
     return (source: name, bundle: owner.name, version: owner.version);
   }
 
-  String titleOf(PluginDisplayMeta? meta, String moduleName) => chineseText(meta?.title) ?? shortModuleName(moduleName);
+  String titleOf(PluginDisplayMeta? meta, String moduleName) => localizedInventoryText(meta?.title) ?? shortModuleName(moduleName);
 
   final providedBy = <String, List<String>>{};
   for (final preset in inventory.presets) {
@@ -1142,7 +1199,7 @@ String? chineseText(LocalizedText? text) {
           entryId: e.entryId,
           moduleName: e.moduleName,
           title: titleOf(e.meta, e.moduleName),
-          description: chineseText(e.meta?.description),
+          description: localizedInventoryText(e.meta?.description),
           system: chineseText(e.meta?.title) == null,
           icon: e.meta?.icon,
           status: inventoryStatus(enabled: e.enabled, fiberPhase: e.fiberPhase),
@@ -1164,7 +1221,7 @@ String? chineseText(LocalizedText? text) {
               entryId: row.entryId ?? row.moduleName,
               moduleName: row.moduleName,
               title: titleOf(row.meta, row.moduleName),
-              description: chineseText(row.meta?.description),
+              description: localizedInventoryText(row.meta?.description),
               system: chineseText(row.meta?.title) == null,
               icon: row.meta?.icon,
               status: inventoryStatus(enabled: row.enabled, fiberPhase: row.fiberPhase, conditional: row.conditional),

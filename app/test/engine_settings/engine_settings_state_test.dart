@@ -291,6 +291,16 @@ void main() {
       expect(chineseText(LocalizedText.plain('远程访问')), '远程访问');
       expect(chineseText(LocalizedText.plain('Remote access')), isNull);
       expect(chineseText(const LocalizedText({'en': 'a', 'zh-cn': '甲'})), '甲');
+      const role = LocalizedText.plain('智能体角色设定');
+      const bash = LocalizedText.plain('Bash 命令工具');
+      const workspace = LocalizedText.plain('读取 AGENTS.md、CLAUDE.md 等文件，为 AI 提供工作区规则。');
+      expect(localizedInventoryText(role, locale: 'ar'), 'إعداد دور الوكيل');
+      expect(localizedInventoryText(role, locale: 'en'), 'Agent Role Setting');
+      expect(localizedInventoryText(bash, locale: 'ar'), 'أداة أوامر Bash');
+      expect(localizedInventoryText(bash, locale: 'en'), 'Bash Command Tool');
+      expect(localizedInventoryText(workspace, locale: 'ar'), contains('AGENTS.md'));
+      expect(localizedInventoryText(workspace, locale: 'en'), contains('CLAUDE.md'));
+      expect(localizedInventoryText(role, locale: 'zh'), '智能体角色设定');
       expect(loop.matches(['agent']), isTrue);
       expect(loop.matches(['nothing-like-this']), isFalse);
     });
