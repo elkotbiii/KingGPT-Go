@@ -34,8 +34,8 @@
       "prompt": "看看工作区里最近一周的 Git 提交，按项目整理成一份周报：完成了什么、遇到的问题、下周计划。用 Markdown 输出。",
       "titleAr": "تنظيم التقرير الأسبوعي",
       "titleEn": "Organize Weekly Report",
-      "summaryAr": "اكتب تقريراً أسبوعياً بناءً على سجلات التغييرات",
-      "summaryEn": "Write a weekly report based on commit records",
+      "summaryAr": "تقرير أسبوعي بناءً على سجلات التغييرات",
+      "summaryEn": "Weekly report based on commit records",
       "promptAr": "انظر إلى تغييرات Git في مساحة العمل خلال الأسبوع الماضي وقم بتنظيمها في تقرير أسبوعي حسب المشروع: ما تم إنجازه، المشاكل التي واجهتها، وخطة الأسبوع القادم. استخدم تنسيق Markdown.\n\n",
       "promptEn": "Look at the Git commits in the workspace over the last week and organize them into a weekly report by project: what was accomplished, problems encountered, next week's plan. Output in Markdown.\n\n"
     },

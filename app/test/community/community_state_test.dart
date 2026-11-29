@@ -41,7 +41,7 @@ void main() {
       final arabic = CommunityFeed.parse(File('assets/community/community.json').readAsStringSync(), locale: 'ar');
       final english = CommunityFeed.parse(File('assets/community/community.json').readAsStringSync(), locale: 'en');
       expect(arabic.prompts[0].title, 'تنظيم التقرير الأسبوعي');
-      expect(arabic.prompts[0].summary, contains('تقريراً أسبوعياً'));
+      expect(arabic.prompts[0].summary, 'تقرير أسبوعي بناءً على سجلات التغييرات');
       expect(arabic.prompts[0].prompt, contains('تغييرات Git'));
       expect(arabic.prompts[1].title, 'فهم رسائل الخطأ');
       expect(arabic.prompts[2].title, 'تحويل البيانات إلى رسوم بيانية');

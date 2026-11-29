@@ -174,13 +174,13 @@ class CommunityFeed {
         return CommunityPlugin(name: name, note: _text(m['note'], 60));
       }),
       prompts: list('prompts', (m) {
-        final title = _text(localized(m, 'title'), 24);
+        final title = _text(localized(m, 'title'), 48);
         final prompt = _text(localized(m, 'prompt'), 4000, multiline: true);
         if (title == null || prompt == null) return null;
         return CommunityPrompt(
           title: title,
           prompt: prompt,
-          summary: _text(localized(m, 'summary'), 40),
+          summary: _text(localized(m, 'summary'), 80),
           icon: _text(m['icon'], 24),
         );
       }),
