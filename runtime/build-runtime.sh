@@ -195,12 +195,12 @@ termux_deb() {  # $1 = package, $2 = version, $3 = termux arch; echoes path
 }
 
 # Extra Ubuntu noble packages (tzdata, ca-certificates, git and their dependency closure).
-# Chain of trust: InRelease of noble / noble-updates / noble-security verified with gpgv against
-# ubuntu-archive-keyring.gpg from the checksum-verified Ubuntu Base tarball -> Packages.xz hash
-# -> each .deb hash. The resolved set is pinned in runtime/locks/ubuntu-noble-<arch>.json
-# (re-resolve with UPDATE_DEB_LOCK=1).
+# Every build resolves the newest available package set from freshly fetched noble,
+# noble-updates, and noble-security indexes. InRelease signatures, Packages.xz hashes,
+# and each downloaded .deb SHA256 are verified before use; no stale checked-in package lock
+# can keep requesting a version that has already been removed from the Ubuntu archive.
 ubuntu_extra_debs() {  # $1 = ubuntu arch, $2 = verified base tarball; echoes deb paths, one per line
-  local arch="$1" base="$2" lock="$LOCKS/ubuntu-noble-$1.json" mirror security_mirror
+  local arch="$1" base="$2" lock="$CACHE/ubuntu/ubuntu-noble-$1.json" mirror security_mirror
   if [[ "$arch" == amd64 ]]; then
     mirror="$UBUNTU_ARCHIVE_AMD64"
     security_mirror="$UBUNTU_SECURITY_AMD64"
@@ -208,11 +208,9 @@ ubuntu_extra_debs() {  # $1 = ubuntu arch, $2 = verified base tarball; echoes de
     mirror="$UBUNTU_ARCHIVE_ARM64"
     security_mirror="$UBUNTU_SECURITY_ARM64"
   fi
-  if [[ ! -f "$lock" || "${UPDATE_DEB_LOCK:-0}" == 1 ]] || \
-     ! python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["want"] != sys.argv[2].split())' "$lock" "$UBUNTU_EXTRA"; then
-    command -v gpgv >/dev/null || die "gpgv is required to resolve Ubuntu packages"
-    local dir="$CACHE/ubuntu/dists-$arch"; rm -rf "$dir"; mkdir -p "$dir"
-    python3 -I - "$base" "$dir/archive-keyring.gpg" <<'PYEOF'
+  command -v gpgv >/dev/null || die "gpgv is required to resolve Ubuntu packages"
+  local dir="$CACHE/ubuntu/dists-$arch"; rm -rf "$dir"; mkdir -p "$dir"
+  python3 -I - "$base" "$dir/archive-keyring.gpg" <<'PYEOF'
 import sys, tarfile
 with tarfile.open(sys.argv[1], "r:gz") as t:
     for m in t:
@@ -221,20 +219,19 @@ with tarfile.open(sys.argv[1], "r:gz") as t:
     else:
         sys.exit("keyring not found in base tarball")
 PYEOF
-    local -a idx=() ; local suite want
-    for suite in noble noble-updates noble-security; do
-      fetch "$mirror/dists/$suite/InRelease" "$dir/$suite.InRelease"
-      gpgv --keyring "$dir/archive-keyring.gpg" "$dir/$suite.InRelease" 2>/dev/null \
-        || die "InRelease signature check failed for $suite"
-      want="$(awk -v f="main/binary-$arch/Packages.xz" '/^SHA256:/{s=1;next} /^[A-Za-z]/{s=0} s && $3==f {print $1}' "$dir/$suite.InRelease")"
-      [[ -n "$want" ]] || die "no Packages.xz hash for $suite/$arch"
-      fetch "$mirror/dists/$suite/main/binary-$arch/Packages.xz" "$dir/$suite.Packages.xz" "$want"
-      idx+=(--packages "$dir/$suite.Packages.xz")
-    done
-    mkdir -p "$LOCKS"
-    # shellcheck disable=SC2086
-    "${PY[@]}" resolve-debs --base "$base" --arch "$arch" "${idx[@]}" --want $UBUNTU_EXTRA --out "$lock" >&2
-  fi
+  local -a idx=() ; local suite want
+  for suite in noble noble-updates noble-security; do
+    fetch "$mirror/dists/$suite/InRelease" "$dir/$suite.InRelease"
+    gpgv --keyring "$dir/archive-keyring.gpg" "$dir/$suite.InRelease" 2>/dev/null \
+      || die "InRelease signature check failed for $suite"
+    want="$(awk -v f="main/binary-$arch/Packages.xz" '/^SHA256:/{s=1;next} /^[A-Za-z]/{s=0} s && $3==f {print $1}' "$dir/$suite.InRelease")"
+    [[ -n "$want" ]] || die "no Packages.xz hash for $suite/$arch"
+    fetch "$mirror/dists/$suite/main/binary-$arch/Packages.xz" "$dir/$suite.Packages.xz" "$want"
+    idx+=(--packages "$dir/$suite.Packages.xz")
+  done
+  # Resolve into the ephemeral cache, not the checked-in historical lock snapshots.
+  # shellcheck disable=SC2086
+  "${PY[@]}" resolve-debs --base "$base" --arch "$arch" "${idx[@]}" --want $UBUNTU_EXTRA --out "$lock" >&2
   local name file sum deb_mirror
   # pipefail must carry lock-reader errors to the caller, including after output.
   python3 -I -c 'import json,sys; [print(p["filename"], p["sha256"]) for p in json.load(open(sys.argv[1]))["packages"]]' "$lock" |
