@@ -1,12 +1,12 @@
 {
   "marketSectionOfficial": "رسمي",
-  "marketSectionAdapted": "مُعدّ لـ DSH Go",
+  "marketSectionAdapted": "مُعدّ لـ KingGPT",
   "marketSectionAll": "الكل",
   "marketSectionLoading": "جارٍ التحميل…",
   "marketSectionFailed": "تعذّر تحميل الفهرس الرسمي",
   "marketSectionEmpty": "لا شيء بعد",
   "marketTierOfficial": "رسمي",
-  "marketTierAdapted": "مُعدّ لـ DSH Go",
+  "marketTierAdapted": "مُعدّ لـ KingGPT",
   "marketRiskMedium": "مخاطر متوسطة",
   "marketRiskHigh": "مخاطر مرتفعة",
   "marketFlagInstallScripts": "يشغّل نصوص التثبيت",
@@ -21,8 +21,8 @@
   "marketFlagFilesystemBody": "يكتب إلى مسارات خارج مساحة العمل",
   "marketFlagObfuscated": "يصعب مراجعته",
   "marketFlagObfuscatedBody": "يحتوي على ملفات كبيرة ومصغّرة أو مبهمة، مما يصعّب معرفة ما تفعله",
-  "marketFlagNotAdapted": "غير مُعدّ لـ DSH Go",
-  "marketFlagNotAdaptedBody": "لا يعلن عن بروتوكول DSH Go أصلي، لذا لا تتوفر له شاشات أصلية داخل التطبيق",
+  "marketFlagNotAdapted": "غير مُعدّ لـ KingGPT",
+  "marketFlagNotAdaptedBody": "لا يعلن عن بروتوكول KingGPT أصلي، لذا لا تتوفر له شاشات أصلية داخل التطبيق",
   "marketFlagOtherBody": "سمة أخرى رصدتها الفحوصات التلقائية",
   "marketChecksTitle": "الفحوصات التلقائية",
   "marketChecksClean": "لم يُعثر على سمات تنطوي على مخاطر",
@@ -53,8 +53,8 @@
   },
   "marketRiskConfirmAction": "التثبيت على أي حال",
   "marketPinnedVersion": "الإصدار المثبّت",
-  "marketRequiresApp": "يتطلب DSH Go",
-  "marketNeedsApp": "يتطلب DSH Go بالإصدار {version} أو أحدث",
+  "marketRequiresApp": "يتطلب KingGPT",
+  "marketNeedsApp": "يتطلب KingGPT بالإصدار {version} أو أحدث",
   "@marketNeedsApp": {
     "placeholders": {
       "version": {

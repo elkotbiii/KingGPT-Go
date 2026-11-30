@@ -268,6 +268,8 @@
   "shellSkillInstallCheck": "3. شغّل {command} بعد كتابة الملفات. إذا عمل، يكون التثبيت قد اكتمل (ظهور رسالة تفيد بعدم وجود ui.json بعد أمر طبيعي).",
   "shellSemanticsSeparator": "، ",
   "shellChatsArchivedPartial": "{count, plural, =1{تمت أرشفة محادثة واحدة} other{تمت أرشفة {count} محادثات}}؛ {failed, plural, =1{تعذّرت أرشفة محادثة واحدة} other{تعذّرت أرشفة {failed} محادثات}}",
+  "shellPanelElapsed": "مدة الجلسة",
+  "shellPanelTokens": "الرموز المستخدمة",
   "shellPanelOverview": "معلومات",
   "shellPanelWorkspace": "مساحة العمل",
   "shellPanelModel": "النموذج",
