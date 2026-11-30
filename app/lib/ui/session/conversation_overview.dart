@@ -12,6 +12,7 @@ import '../../state/connection_state.dart';
 import '../../state/models_state.dart';
 import '../../state/session_search.dart' show folderLabel;
 import '../../state/sessions_state.dart';
+import '../../state/usage_state.dart';
 import '../../plugins/native/native_state.dart';
 import '../chat/model_sheet.dart';
 import '../plugins/native/native_taps.dart' show runNativeAction;
@@ -65,6 +66,9 @@ class ConversationOverview extends ConsumerWidget {
     final effective = model ?? catalog?.defaultSelection;
     final effort = effective?.reasoningEffort;
     final host = ref.watch(activeConnectionProvider.select((c) => c.value?.label));
+    final turns = ref.watch(chatProvider(sessionId).select((s) => s.turns));
+    final usage = ref.watch(sessionUsageProvider(sessionId));
+    final elapsed = turns.fold(Duration.zero, (sum, turn) => sum + (turn.duration ?? Duration.zero));
     final workspace = folderLabel(summary?.cwd);
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
@@ -72,6 +76,18 @@ class ConversationOverview extends ConsumerWidget {
         Text(title ?? l10n.commonNewChat, style: theme.textTheme.titleMedium),
         const SizedBox(height: 12),
         SessionHero(sessionId: sessionId, title: null, gutter: 0),
+        if (elapsed > Duration.zero)
+          _Row(
+            icon: AppIcons.info,
+            label: l10n.shellPanelElapsed,
+            value: _formatElapsed(elapsed),
+          ),
+        if (usage.hasTokens)
+          _Row(
+            icon: AppIcons.info,
+            label: l10n.shellPanelTokens,
+            value: _compactTokens(usage.input + usage.output),
+          ),
         if (workspace != null) _Row(icon: AppIcons.workspace, label: l10n.shellPanelWorkspace, value: workspace),
         _Row(
           key: const ValueKey('overview-model'),
@@ -93,6 +109,19 @@ class ConversationOverview extends ConsumerWidget {
       ],
     );
   }
+}
+
+String _formatElapsed(Duration duration) {
+  final hours = duration.inHours;
+  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return hours > 0 ? '$hours:$minutes:$seconds' : '${duration.inMinutes}:$seconds';
+}
+
+String _compactTokens(int count) {
+  if (count >= 1000000) return '${(count / 1000000).toStringAsFixed(count >= 10000000 ? 0 : 1)}M';
+  if (count >= 1000) return '${(count / 1000).toStringAsFixed(count >= 10000 ? 0 : 1)}K';
+  return count.toString();
 }
 
 class _Row extends StatelessWidget {
