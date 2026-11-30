@@ -67,7 +67,8 @@ NPM_REGISTRY="https://registry.npmmirror.com"
 TERMUX_REPO="https://packages.termux.dev/apt/termux-main"
 UBUNTU_ARCHIVE_AMD64="https://archive.ubuntu.com/ubuntu"                  # Official Ubuntu archive; InRelease verified with gpgv
 UBUNTU_ARCHIVE_ARM64="https://ports.ubuntu.com/ubuntu-ports"              # Official Ubuntu ports archive
-UBUNTU_DEB_FALLBACK="https://launchpad.net/ubuntu/+archive/primary/+files"
+UBUNTU_SECURITY_AMD64="https://security.ubuntu.com/ubuntu"                  # Official Ubuntu security archive
+UBUNTU_SECURITY_ARM64="https://ports.ubuntu.com/ubuntu-ports"              # Ubuntu ports security pocket
 PBS_OFFICIAL="https://github.com/astral-sh/python-build-standalone/releases/download"
 PBS_MIRROR="https://registry.npmmirror.com/-/binary/python-build-standalone"
 
@@ -199,8 +200,14 @@ termux_deb() {  # $1 = package, $2 = version, $3 = termux arch; echoes path
 # -> each .deb hash. The resolved set is pinned in runtime/locks/ubuntu-noble-<arch>.json
 # (re-resolve with UPDATE_DEB_LOCK=1).
 ubuntu_extra_debs() {  # $1 = ubuntu arch, $2 = verified base tarball; echoes deb paths, one per line
-  local arch="$1" base="$2" lock="$LOCKS/ubuntu-noble-$1.json" mirror
-  [[ "$arch" == amd64 ]] && mirror="$UBUNTU_ARCHIVE_AMD64" || mirror="$UBUNTU_ARCHIVE_ARM64"
+  local arch="$1" base="$2" lock="$LOCKS/ubuntu-noble-$1.json" mirror security_mirror
+  if [[ "$arch" == amd64 ]]; then
+    mirror="$UBUNTU_ARCHIVE_AMD64"
+    security_mirror="$UBUNTU_SECURITY_AMD64"
+  else
+    mirror="$UBUNTU_ARCHIVE_ARM64"
+    security_mirror="$UBUNTU_SECURITY_ARM64"
+  fi
   if [[ ! -f "$lock" || "${UPDATE_DEB_LOCK:-0}" == 1 ]] || \
      ! python3 -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["want"] != sys.argv[2].split())' "$lock" "$UBUNTU_EXTRA"; then
     command -v gpgv >/dev/null || die "gpgv is required to resolve Ubuntu packages"
@@ -228,13 +235,15 @@ PYEOF
     # shellcheck disable=SC2086
     "${PY[@]}" resolve-debs --base "$base" --arch "$arch" "${idx[@]}" --want $UBUNTU_EXTRA --out "$lock" >&2
   fi
-  local name file sum
+  local name file sum deb_mirror
   # pipefail must carry lock-reader errors to the caller, including after output.
   python3 -I -c 'import json,sys; [print(p["filename"], p["sha256"]) for p in json.load(open(sys.argv[1]))["packages"]]' "$lock" |
   while read -r file sum; do
     name="$(basename "$file")"
-    # Superseded versions can leave the mirror; keep the locked bytes and hash.
-    fetch "$mirror/$file" "$CACHE/ubuntu/debs/$name" "$sum" "$UBUNTU_DEB_FALLBACK/$name"
+    # Ubuntu security-update versions carry the ubuntu0 suffix.
+    deb_mirror="$mirror"
+    if [[ "$name" == *ubuntu0* ]]; then deb_mirror="$security_mirror"; fi
+    fetch "$deb_mirror/$file" "$CACHE/ubuntu/debs/$name" "$sum"
     printf '%s\n' "$CACHE/ubuntu/debs/$name"
   done
 }
