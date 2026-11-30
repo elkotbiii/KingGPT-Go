@@ -16,6 +16,10 @@
 ///   replaces the public GitHub accelerator list (empty string = none).
 library;
 
+/// App self-updates are intentionally disabled for this distribution.
+/// Keep this false to prevent metadata checks and APK downloads entirely.
+const appUpdatesEnabled = false;
+
 /// GitHub repository the releases live in.
 const updateRepo = 'elkotbiii/KingGPT-Go';
 
