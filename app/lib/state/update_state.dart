@@ -119,7 +119,7 @@ class AppUpdateState {
 
   /// HarmonyOS checks the feed and offers a release page, never an APK.
   final bool noticeOnly;
-  bool get checkable => appUpdatesEnabled && (installable || noticeOnly);
+  bool get checkable => installable || noticeOnly;
 
   /// The notice can open only a real web page, without embedded credentials.
   /// A newer feed version alone does not establish an OH installable artifact.
@@ -637,7 +637,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   /// a running download keeps its release.
   Future<UpdateCheckPhase> check() async {
     await ready;
-    if (!appUpdatesEnabled || !ref.mounted || !state.checkable) return UpdateCheckPhase.idle;
+    if (!ref.mounted || !state.checkable) return UpdateCheckPhase.idle;
     if (state.busy) return state.check;
     return _checking ??= _check().whenComplete(() => _checking = null);
   }
@@ -783,7 +783,7 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   // ── Download ───────────────────────────────────────────────────────────────
 
   Future<void> startDownload() async {
-    if (!appUpdatesEnabled || _noticeOnly) return;
+    if (_noticeOnly) return;
     await ready;
     final release = state.latest;
     final asset = state.asset;

@@ -16,10 +16,6 @@
 ///   replaces the public GitHub accelerator list (empty string = none).
 library;
 
-/// App self-updates are disabled in production APKs. Debug/test builds retain
-/// the updater so its isolated tests and developer workflows remain usable.
-const appUpdatesEnabled = !bool.fromEnvironment('dart.vm.product');
-
 /// GitHub repository the releases live in.
 const updateRepo = 'elkotbiii/KingGPT-Go';
 
