@@ -19,6 +19,9 @@ String studioText(String zh, String en) {
   // Theme Studio's source strings are kept as stable lookup keys; Arabic is presentation-only.
   const ar = <String, String>{
     '主题工坊创作器': 'منشئ ورشة السمات',
+    '主题预览': 'معاينة',
+    '对话': 'محادثة',
+    '坐一会儿，慢慢聊': 'اجلس قليلاً، لنتحدث بهدوء',
     '基本信息': 'المعلومات الأساسية',
     '颜色': 'الألوان',
     '材质与背景': 'المواد والخلفية',
@@ -29,7 +32,7 @@ String studioText(String zh, String en) {
     '主题名称': 'اسم السمة',
     '主题 ID（小写字母、数字、连字符）': 'معرّف السمة (أحرف صغيرة، أرقام، وشرطات)',
     '一句话简介（可选）': 'وصف من سطر واحد (اختياري)',
-    '中文名称': 'الاسم الصيني',
+    '中文名称': 'الاسم العربي',
     '英文名称': 'الاسم الإنجليزي',
     '不填就用主题名称': 'اتركه فارغاً لاستخدام اسم السمة',
     '例如：松烟纸墨': 'مثال: ورق وحبر دافئ',
@@ -759,7 +762,7 @@ class StudioLocalizedText extends StatelessWidget {
             child: StudioField.text(
               value: value?.zh ?? '',
               onChanged: (text) => _write(zh: text, en: value?.en),
-              label: studioText('中文', 'Chinese'),
+              label: studioText('العربية', 'Arabic'),
               maxLength: maxLength,
             ),
           ),
