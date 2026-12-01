@@ -108,14 +108,41 @@ jobs:
           : "${KINGGPT_KEYSTORE_BASE64:?Add KINGGPT_KEYSTORE_BASE64 repository secret}"
           : "${KINGGPT_STORE_PASSWORD:?Add KINGGPT_STORE_PASSWORD repository secret}"
           : "${KINGGPT_KEY_PASSWORD:?Add KINGGPT_KEY_PASSWORD repository secret}"
-          printf '%s' "$KINGGPT_KEYSTORE_BASE64" | base64 --decode > android/kinggpt-release.jks
-          keytool -list -keystore android/kinggpt-release.jks -storepass "$KINGGPT_STORE_PASSWORD" -alias kinggpt >/dev/null
-          cat > android/key.properties <<EOF
-          storeFile=kinggpt-release.jks
-          storePassword=$KINGGPT_STORE_PASSWORD
-          keyAlias=kinggpt
-          keyPassword=$KINGGPT_KEY_PASSWORD
-          EOF
+          # Normalize copied GitHub Secrets: mobile keyboards/editors may insert whitespace.
+          normalized_keystore="$(printf '%s' "$KINGGPT_KEYSTORE_BASE64" | tr -d '[:space:]')"
+          if [[ -z "$normalized_keystore" ]]; then
+            echo "::error::KINGGPT_KEYSTORE_BASE64 is empty after whitespace removal."
+            exit 1
+          fi
+
+          keystore_path="android/kinggpt-release.jks"
+          if ! printf '%s' "$normalized_keystore" | base64 --decode > "$keystore_path"; then
+            echo "::error::KINGGPT_KEYSTORE_BASE64 is not valid Base64."
+            rm -f "$keystore_path"
+            exit 1
+          fi
+          if [[ ! -s "$keystore_path" ]]; then
+            echo "::error::Decoded keystore is empty."
+            exit 1
+          fi
+
+          echo "Decoded keystore file size: $(wc -c < "$keystore_path") bytes"
+          echo "Verifying keystore format, password, and alias..."
+          if ! keytool -list -v \
+            -keystore "$keystore_path" \
+            -storepass "$KINGGPT_STORE_PASSWORD" \
+            -alias kinggpt; then
+            echo "::error::Keystore verification failed. Check the Base64 secret, store password, and alias 'kinggpt'."
+            exit 1
+          fi
+
+          # Write properties without exposing secret values in the workflow log.
+          printf '%s\n' \
+            'storeFile=kinggpt-release.jks' \
+            "storePassword=$KINGGPT_STORE_PASSWORD" \
+            'keyAlias=kinggpt' \
+            "keyPassword=$KINGGPT_KEY_PASSWORD" > android/key.properties
+
           echo "KINGGPT_REQUIRE_RELEASE_SIGNING=1" >> "$GITHUB_ENV"
 
       - name: Build arm64 and x86_64 Android runtime bundles
