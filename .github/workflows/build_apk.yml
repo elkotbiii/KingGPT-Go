@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -130,13 +130,13 @@ jobs:
             echo "Verified runtime manifest, ${abi} rootfs archive, and required JNI libraries in $apk."
           done
 
-      - name: Upload APK artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Publish arm64 APK to GitHub Releases
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
-          name: kinggpt-go-android-release-apks-with-runtime-${{ github.sha }}
-          path: |
-            app/build/app/outputs/flutter-apk/app-arm64-release.apk
-            app/build/app/outputs/flutter-apk/app-x64-release.apk
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
+          tag_name: 5.0.0
+          target_commitish: main
+          name: KingGPT 5.0.0
+          files: app/build/app/outputs/flutter-apk/app-arm64-release.apk
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: true
