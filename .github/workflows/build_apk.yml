@@ -115,7 +115,9 @@ jobs:
             exit 1
           fi
 
-          keystore_path="android/kinggpt-release.jks"
+          # key.properties is read from android/, while Gradle resolves storeFile
+          # relative to android/app. Keep the keystore beside build.gradle.kts.
+          keystore_path="android/app/kinggpt-release.jks"
           if ! printf '%s' "$normalized_keystore" | base64 --decode > "$keystore_path"; then
             echo "::error::KINGGPT_KEYSTORE_BASE64 is not valid Base64."
             rm -f "$keystore_path"
