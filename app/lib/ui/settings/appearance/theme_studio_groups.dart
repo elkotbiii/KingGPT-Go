@@ -73,7 +73,7 @@ class StudioInfoGroup extends _Group {
               child: StudioField.text(
                 value: p.titleZh ?? '',
                 onChanged: (text) => c.setMeta(titleZh: () => _blankToNull(text)),
-                label: _t('中文名称', 'Chinese name'),
+                label: _t('الاسم العربي', 'Arabic name'),
                 hint: _t('不填就用主题名称', 'Defaults to the theme name'),
               ),
             ),
