@@ -1947,6 +1947,8 @@ class ThemePack {
         backdropTop: 0xFFEEF5F1,
         onSurface: 0xFF18332B,
         onSurfaceVariant: 0xFF405B52,
+        assistantBubble: 0xFFFCFEFC,
+        onAssistantBubble: 0xFF18332B,
         backdropBottom: 0xFFF8FAF7,
         glowPrimary: 0xFFA5D6C5,
         glowSecondary: 0xFFCDE3E8,

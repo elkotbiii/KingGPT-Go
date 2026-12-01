@@ -333,7 +333,7 @@
   "featuresExportSubtitle": "ملف ZIP لإرسال الملاحظات أو للنسخ الاحتياطي",
   "featuresExportUnavailable": "لا يمكن التصدير عبر هذا الاتصال",
   "featuresExportRemoteHint": "السجلات غير متاحة عبر DSH Remote. صدّرها من DSH Web على حاسوبك.",
-  "featuresExportShareHint": "أرفقها بالملاحظات أو أرسلها إلى نفسك",
+  "featuresExportShareHint": "أرفقها ببلاغ عن مشكلة أو أرسلها إلى نفسك",
   "featuresExportSaveDownloads": "الحفظ في التنزيلات",
   "featuresExportDownloadsHint": "الحفظ في Downloads/DSH-Go",
   "featuresExportContents": "جميع السجلات والمرفقات من هذه المحادثة ووكلائها الفرعيين",

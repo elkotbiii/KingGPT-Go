@@ -13,6 +13,7 @@ import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 
 String studioText(String zh, String en) {
+  if (en == 'Chinese') return AppLocale.isEnglish ? 'Arabic' : 'العربية';
   if (AppLocale.isEnglish) return en;
   if (AppLocale.current.languageCode != 'ar') return zh;
 
@@ -20,6 +21,7 @@ String studioText(String zh, String en) {
   const ar = <String, String>{
     '主题工坊创作器': 'منشئ ورشة السمات',
     '主题预览': 'معاينة',
+    '实时预览': 'معاينة مباشرة',
     '对话': 'محادثة',
     '坐一会儿，慢慢聊': 'اجلس قليلاً، لنتحدث بهدوء',
     '基本信息': 'المعلومات الأساسية',
@@ -247,8 +249,8 @@ String studioText(String zh, String en) {
     'Pick a color': 'اختيار لون',
     '清除': 'مسح',
     'Clear': 'مسح',
-    '中文': 'الصينية',
-    'Chinese': 'الصينية',
+    '中文': 'العربية',
+    'Chinese': 'العربية',
     '英文': 'الإنجليزية',
     'English': 'الإنجليزية',
   };

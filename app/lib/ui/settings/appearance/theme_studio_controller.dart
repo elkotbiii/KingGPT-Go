@@ -142,7 +142,11 @@ class ThemeStudioController extends ChangeNotifier {
     // A new theme is the user's own: the template's titles, tags and attribution stay behind.
     return ThemePack(
       id: id,
-      name: AppLocale.isEnglish ? '${base.displayName('en')} · Custom' : '${base.name} · 自定义',
+      name: AppLocale.isEnglish
+          ? '${base.displayName('en')} · Custom'
+          : AppLocale.current.languageCode == 'ar'
+          ? '${base.name} · مخصص'
+          : '${base.name} · 自定义',
       description: base.description,
       palette: base.palette,
       surfaces: base.surfaces,
