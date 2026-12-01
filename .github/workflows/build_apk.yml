@@ -96,6 +96,28 @@ jobs:
 
       # Build both runtime ABIs supported by the Android project (arm64-v8a and x86_64).
       # armeabi-v7a is not currently supported by the bundled runtime/toolchain.
+      # Release signing must use a persistent keystore supplied through GitHub Secrets.
+      # Never generate a fresh key per run: that would prevent installing future updates over this APK.
+      - name: Configure persistent Android release signing
+        env:
+          KINGGPT_KEYSTORE_BASE64: ${{ secrets.KINGGPT_KEYSTORE_BASE64 }}
+          KINGGPT_STORE_PASSWORD: ${{ secrets.KINGGPT_STORE_PASSWORD }}
+          KINGGPT_KEY_PASSWORD: ${{ secrets.KINGGPT_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${KINGGPT_KEYSTORE_BASE64:?Add KINGGPT_KEYSTORE_BASE64 repository secret}"
+          : "${KINGGPT_STORE_PASSWORD:?Add KINGGPT_STORE_PASSWORD repository secret}"
+          : "${KINGGPT_KEY_PASSWORD:?Add KINGGPT_KEY_PASSWORD repository secret}"
+          printf '%s' "$KINGGPT_KEYSTORE_BASE64" | base64 --decode > android/kinggpt-release.jks
+          keytool -list -keystore android/kinggpt-release.jks -storepass "$KINGGPT_STORE_PASSWORD" -alias kinggpt >/dev/null
+          cat > android/key.properties <<EOF
+          storeFile=kinggpt-release.jks
+          storePassword=$KINGGPT_STORE_PASSWORD
+          keyAlias=kinggpt
+          keyPassword=$KINGGPT_KEY_PASSWORD
+          EOF
+          echo "KINGGPT_REQUIRE_RELEASE_SIGNING=1" >> "$GITHUB_ENV"
+
       - name: Build arm64 and x86_64 Android runtime bundles
         run: bash ../runtime/build-runtime.sh
 
@@ -128,6 +150,24 @@ jobs:
             done
             rm -f "$entries"
             echo "Verified runtime manifest, ${abi} rootfs archive, and required JNI libraries in $apk."
+          done
+
+      - name: Verify APK archive integrity, alignment, and release signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_tools="$(find "$ANDROID_SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          test -x "$build_tools/zipalign"
+          test -x "$build_tools/apksigner"
+          for flavor in arm64 x64; do
+            apk="build/app/outputs/flutter-apk/app-${flavor}-release.apk"
+            test -s "$apk"
+            echo "Checking ZIP CRC: $apk"
+            unzip -t "$apk"
+            echo "Checking zipalign: $apk"
+            "$build_tools/zipalign" -c -v 4 "$apk"
+            echo "Checking APK signature: $apk"
+            "$build_tools/apksigner" verify --verbose --print-certs "$apk"
           done
 
       - name: Publish arm64 APK to GitHub Releases

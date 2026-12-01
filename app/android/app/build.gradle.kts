@@ -19,6 +19,10 @@ val hasWholeReleaseKey = listOf("storeFile", "keyAlias").all { !keyProps.getProp
     listOf("storePassword", "keyPassword").all { !keyProps.getProperty(it).isNullOrEmpty() } &&
     file(keyProps.getProperty("storeFile")).exists()
 
+if (providers.environmentVariable("KINGGPT_REQUIRE_RELEASE_SIGNING").orNull == "1" && !hasWholeReleaseKey) {
+    throw GradleException("A valid persistent KingGPT release keystore is required for CI release builds.")
+}
+
 // Side-by-side test builds (tooling/build-apk.sh --side): their own package and launcher
 // name, so they install next to the released app instead of over it. Same signing key.
 val sideBuild = providers.environmentVariable("DSH_SIDE_BUILD").orNull == "1"
