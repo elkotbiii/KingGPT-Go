@@ -1945,6 +1945,8 @@ class ThemePack {
       glowOpacity: 0.6,
       light: ThemeColorOverrides(
         backdropTop: 0xFFEEF5F1,
+        onSurface: 0xFF18332B,
+        onSurfaceVariant: 0xFF405B52,
         backdropBottom: 0xFFF8FAF7,
         glowPrimary: 0xFFA5D6C5,
         glowSecondary: 0xFFCDE3E8,
@@ -2146,6 +2148,8 @@ class ThemePack {
       glowOpacity: 0.85,
       light: ThemeColorOverrides(
         backdropTop: 0xFFFDF5F8,
+        onSurface: 0xFF2A1D23,
+        onSurfaceVariant: 0xFF5B4650,
         backdropBottom: 0xFFFAF0F4,
         glowPrimary: 0xFFF5BFD3,
         glowSecondary: 0xFFE3D2F6,
