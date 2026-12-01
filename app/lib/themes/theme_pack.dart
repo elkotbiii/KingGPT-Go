@@ -2133,10 +2133,10 @@ class ThemePack {
 
   static const sakuraCard = ThemePack(
     id: 'sakura-card',
-    name: '落樱手账',
-    titleZh: '落樱手账',
+    name: 'دفتر ساكورا المتساقطة · مخصص',
+    titleZh: 'دفتر ساكورا المتساقطة · مخصص',
     titleEn: 'Sakura Journal',
-    description: '手账的点阵纸、带小尾巴的气泡，每条回复是一张贴上去的便签。',
+    description: 'ورق دفتر بنمط نقاط، وفقاعات ذات ذيول صغيرة، وكل رد عبارة عن ملصق...',
     tags: ['手账', '卡片', '柔和'],
     palette: ThemePaletteSpec(
       seed: 0xFFB85A7C,
@@ -2308,7 +2308,7 @@ class ThemePack {
       heroScale: 1.1,
       useReadingFontForGreeting: true,
       showConnectedSubtitle: true,
-      greeting: ThemeLocalizedText(zh: '坐一会儿，慢慢聊', en: 'Stay a while'),
+      greeting: ThemeLocalizedText(zh: 'اجلس قليلاً، لنتحدث بهدوء', en: 'Stay a while'),
       suggestionsDisplay: ThemeSuggestionsDisplay.expanded,
     ),
   );
