@@ -49,7 +49,6 @@ PNPM_VERSION="${PNPM_VERSION:-11.28.5}"
 # dist.integrity of pnpm-$PNPM_VERSION.tgz, identical on registry.npmjs.org and npmmirror
 PNPM_INTEGRITY="${PNPM_INTEGRITY:-sha512-SEVj0wtMKtJ8tIqpT/KzAtvOvI/2vyiBbCWJiG4UbOf3bzVPO8GkOOb16XaMMCqgpvet2CMpA81M+BQmy8FNng==}"
 UBUNTU_VERSION="${UBUNTU_VERSION:-24.04.5}"
-PROOT_VERSION="5.1.107.102"
 TALLOC_VERSION="2.5.0"
 SHMEM_VERSION="0.7"
 UBUNTU_EXTRA="${UBUNTU_EXTRA:-tzdata ca-certificates git}"   # extra noble debs (+ dependency closure)
@@ -79,8 +78,6 @@ declare -A PIN=(
   [ubuntu-base-24.04.5-base-amd64.tar.gz]=e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86
   [node-v24.22.1-linux-arm64.tar.xz]=dbabf7a1cbf947e6059ffad2c27b80041db97dea1e553b62afdee7f13fca336e
   [node-v24.22.1-linux-x64.tar.xz]=6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6
-  [proot_5.1.107.102_aarch64.deb]=10a394b585c2fc2b2c8502544f4e5f1be581dc8bfff79e8ba62f16207423e030
-  [proot_5.1.107.102_x86_64.deb]=2497064226c15971be8131c7facead94a06c225347796326a383c832dca57758
   [libtalloc_2.5.0_aarch64.deb]=556591f43bb773ad8777e1a29522640866a55f95dab71914418b94a8c58ad5a7
   [libtalloc_2.5.0_x86_64.deb]=b8c6d95f20075dc1f9ec6573575b2444e8d526e48e0d8d6d5cf4e071e6e06530
   [libandroid-shmem_0.7_aarch64.deb]=0da3a24d558b93c92bcf8d611e0826a99ff96e396b148e6cdf33b47c47c57ff6
@@ -88,7 +85,6 @@ declare -A PIN=(
   [cpython-3.12.15+20261021-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz]=b4567aa5a11f51b540c4dfd9e082ebf23e554f8ac17b85caa6cea23e83693394
   [cpython-3.12.15+20261021-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz]=6d7521138fd33afddc1ccd08abb007d9a2829e38117c2576f9efdc0ec73ce772
   # GPL-2.0 source of the proot binary (same archive Termux's build recipe pins); used for COPYING.
-  [proot-v5.1.107.102.zip]=30d12a6e2cc4147123756ff58edea262d3083bbc238c12d0ab9b39e3d1c40852
 )
 
 log() { printf '\033[1;34m[runtime %s]\033[0m %s\n' "$(date +%H:%M:%S)" "$*" >&2; }
@@ -173,23 +169,65 @@ node_dist() {  # $1 = node arch (arm64|x64); echoes path
   printf '%s' "$dir/$name"
 }
 
-termux_deb() {  # $1 = package, $2 = version, $3 = termux arch; echoes path
-  local pkg="$1" ver="$2" arch="$3" name="$1_$2_$3.deb"
-  local dest="$CACHE/termux/$name" pin; pin="$(pin_of "$name")"
-  local file
-  if [[ -n "$pin" ]]; then
-    # Debian pool convention: lib* uses four characters, other names use one.
-    local pool="${pkg:0:1}"; [[ "$pkg" != lib* ]] || pool="${pkg:0:4}"
-    file="pool/main/$pool/$pkg/$name"
+termux_deb() {  # $1 = package, $2 = pinned version or latest, $3 = termux arch; echoes path
+  local pkg="$1" ver="$2" arch="$3" name dest pin="" file
+  local idx="$CACHE/termux/Packages-$arch"
+  if [[ "$ver" == latest || -z "$ver" ]]; then
+    # Resolve the newest published package independently for each Termux architecture.
+    # The Packages index supplies the exact pool path and SHA256 used to verify the download.
+    fetch "$TERMUX_REPO/dists/stable/main/binary-$arch/Packages" "$idx.new"
+    mv "$idx.new" "$idx"
+    local resolved
+    resolved="$(python3 -I - "$idx" "$pkg" <<'PYTERMUX'
+import subprocess, sys
+index, wanted = sys.argv[1:]
+records = open(index, encoding="utf-8").read().split("\\n\\n")
+candidates = []
+for record in records:
+    fields = {}
+    for line in record.splitlines():
+        if line and not line[0].isspace() and ": " in line:
+            key, value = line.split(": ", 1)
+            fields[key] = value
+    if fields.get("Package") == wanted and all(fields.get(k) for k in ("Version", "Filename", "SHA256")):
+        candidates.append(fields)
+if not candidates:
+    raise SystemExit(f"{wanted}: no complete package record in Termux index")
+best = candidates[0]
+for item in candidates[1:]:
+    if subprocess.run(["dpkg", "--compare-versions", item["Version"], "gt", best["Version"]]).returncode == 0:
+        best = item
+print(best["Version"])
+print(best["Filename"])
+print(best["SHA256"])
+PYTERMUX
+)" || die "cannot resolve latest Termux package $pkg for $arch"
+    local -a fields=()
+    mapfile -t fields <<<"$resolved"
+    [[ "${#fields[@]}" == 3 && -n "${fields[0]}" && -n "${fields[1]}" && -n "${fields[2]}" ]] \
+      || die "invalid Termux package metadata for $pkg/$arch"
+    ver="${fields[0]}"; file="${fields[1]}"; pin="${fields[2]}"
+    name="${pkg}_${ver}_${arch}.deb"
   else
-    # Unknown overrides still resolve path + hash from the original Packages index.
-    local idx="$CACHE/termux/Packages-$arch"
-    fetch "$TERMUX_REPO/dists/stable/main/binary-$arch/Packages" "$idx.new" && mv "$idx.new" "$idx"
-    local rec; rec="$(awk -v RS= -v p="$pkg" -v v="$ver" \
-      '$0 ~ "(^|\n)Package: " p "\n" && $0 ~ "\nVersion: " v "\n"' "$idx")"
-    [[ -n "$rec" ]] || die "Termux index no longer has $pkg $ver for $arch (bump the pin in build-runtime.sh)"
-    file="$(sed -n 's/^Filename: //p' <<<"$rec")"; pin="$(sed -n 's/^SHA256: //p' <<<"$rec")"
+    name="${pkg}_${ver}_${arch}.deb"
+    pin="$(pin_of "$name")"
+    if [[ -n "$pin" ]]; then
+      # Debian pool convention: lib* uses four characters, other names use one.
+      local pool="${pkg:0:1}"; [[ "$pkg" != lib* ]] || pool="${pkg:0:4}"
+      file="pool/main/$pool/$pkg/$name"
+    else
+      fetch "$TERMUX_REPO/dists/stable/main/binary-$arch/Packages" "$idx.new"
+      mv "$idx.new" "$idx"
+      local rec
+      rec="$(awk -v RS= -v p="$pkg" -v v="$ver" \
+        '$0 ~ "(^|\\n)Package: " p "\\n" && $0 ~ "\\nVersion: " v "\\n"' "$idx")"
+      [[ -n "$rec" ]] || die "Termux index no longer has $pkg $ver for $arch"
+      file="$(sed -n 's/^Filename: //p' <<<"$rec")"
+      pin="$(sed -n 's/^SHA256: //p' <<<"$rec")"
+    fi
   fi
+  dest="$CACHE/termux/$name"
+  [[ -n "$file" && -n "$pin" ]] || die "incomplete Termux metadata for $pkg/$arch"
   fetch "$TERMUX_REPO/$file" "$dest" "$pin"
   printf '%s' "$dest"
 }
@@ -404,11 +442,13 @@ build_abi() {
   local -a extra_debs=(); mapfile -t extra_debs < "$work/extra-debs.txt"
   [[ ${#extra_debs[@]} -gt 0 ]] || die "Ubuntu package resolution produced nothing"
   local python; python="$(python_dist "$termux_arch")"
-  proot_deb="$(termux_deb proot "$PROOT_VERSION" "$termux_arch")"
+  proot_deb="$(termux_deb proot latest "$termux_arch")"
+  PROOT_VERSION="$(basename "$proot_deb" | sed -E "s/^proot_(.*)_${termux_arch}\\.deb$/\\1/")"
+  [[ -n "$PROOT_VERSION" && "$PROOT_VERSION" != "$(basename "$proot_deb")" ]] || die "cannot determine resolved proot version from $proot_deb"
   talloc_deb="$(termux_deb libtalloc "$TALLOC_VERSION" "$termux_arch")"
   shmem_deb="$(termux_deb libandroid-shmem "$SHMEM_VERSION" "$termux_arch")"
   proot_src="$CACHE/termux/proot-v$PROOT_VERSION.zip"
-  fetch "https://github.com/termux/proot/archive/v$PROOT_VERSION.zip" "$proot_src" "$(pin_of "proot-v$PROOT_VERSION.zip")"
+  fetch "https://github.com/termux/proot/archive/v$PROOT_VERSION.zip" "$proot_src"
 
   # -- jniLibs: Termux binaries, renamed lib*.so so the package manager extracts them --
   local debx="$work/debs"; rm -rf "$debx"
