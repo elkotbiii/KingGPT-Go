@@ -181,7 +181,7 @@ termux_deb() {  # $1 = package, $2 = pinned version or latest, $3 = termux arch;
     resolved="$(python3 -I - "$idx" "$pkg" <<'PYTERMUX'
 import subprocess, sys
 index, wanted = sys.argv[1:]
-records = open(index, encoding="utf-8").read().split("\\n\\n")
+records = open(index, encoding="utf-8").read().split("\n\n")
 candidates = []
 for record in records:
     fields = {}
